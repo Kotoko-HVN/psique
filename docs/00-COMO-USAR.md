@@ -151,7 +151,7 @@ Ou rode direto do PC, sem entrar: `ssh 192.168.1.150 'cd ~/projects/psique && CO
 ### Ver se está no ar
 
 ```bash
-docker compose ps
+docker compose ps -a
 ```
 Você deve ver os serviços `db`, `api`, `web`, `tunnel` e `backup` com estado `Up` (e `healthy` onde houver). O `migrate` aparece como `Exited (0)`: é normal, ele só roda uma vez ao subir.
 
@@ -290,7 +290,7 @@ scp 192.168.1.150:projects/psique/backups/psique-AAAAMMDD-HHMM.dump .
 Siga em ordem e pare quando voltar:
 
 1. **O servidor responde?** `ssh 192.168.1.150` não entra: problema de rede ou servidor desligado. Nada do Psique pode ser feito antes disso.
-2. **Os containers estão de pé?** `docker compose ps`. Se algum está `Exited` ou `unhealthy`, vá ao passo 3. Se nenhum aparece, rode `docker compose up -d`.
+2. **Os containers estão de pé?** `docker compose ps -a`. Se algum está `Exited` ou `unhealthy`, vá ao passo 3. Se nenhum aparece, rode `docker compose up -d`.
 3. **O PDF não abre no leitor (tela em branco)?** Force o recarregamento da página com **Ctrl+Shift+R**; o navegador pode ter guardado o leitor antigo.
 4. **Veja o erro:** `docker compose logs --tail 100 api` (e depois `db`, `web`, `tunnel`).
 5. **Reinicie o que falhou:** `docker compose restart api` (ou `web`, `tunnel`).

@@ -17,14 +17,16 @@ class Alteracao(BaseModel):
     ativo: bool | None = None
 
 
-def _linha(u: m.Usuario) -> dict:
+def _linha(u: m.Usuario, db: Session) -> dict:
+    mun = db.get(m.Municipio, u.municipio_id) if u.municipio_id else None
     return {"id": u.id, "nome": u.nome, "email": u.email, "perfil": u.perfil, "ativo": u.ativo,
-            "municipio_id": u.municipio_id}
+            "municipio_id": u.municipio_id,
+            "municipio": mun.nome if mun else None, "criado_em": u.criado_em}
 
 
 @router.get("/usuarios")
 def listar(db: Session = Depends(get_db), _=Depends(require_perfil("admin"))):
-    return [_linha(u) for u in db.query(m.Usuario).order_by(m.Usuario.id)]
+    return [_linha(u, db) for u in db.query(m.Usuario).order_by(m.Usuario.id)]
 
 
 @router.patch("/usuarios/{uid}")
@@ -43,4 +45,4 @@ def alterar(uid: int, d: Alteracao, db: Session = Depends(get_db),
     if mudou:
         u.versao_sessao += 1  # derruba as sessões abertas
     db.commit()
-    return _linha(u)
+    return _linha(u, db)

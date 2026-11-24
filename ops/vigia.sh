@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
-# Vigia do servidor: roda a cada minuto pelo crontab do usuário "server".
-# - Registra carga, memória e o processo mais pesado em ~/projects/psique/logs/vigia.log
+# Vigia do servidor: roda a cada minuto pelo crontab do usuÃ¡rio "server".
+# - Registra carga, memÃ³ria e o processo mais pesado em ~/projects/psique/logs/vigia.log
 # - Se a carga ficar alta por 3 minutos seguidos, PAUSA os jobs pesados do Psique
-#   (containers "psique-cli-run-*": ingestão, sugestões da IA). Nunca mexe nos outros apps.
+#   (containers "psique-cli-run-*": ingestÃ£o, sugestÃµes da IA). Nunca mexe nos outros apps.
 # - Quando a carga cai, retoma os jobs pausados.
-# Limites ajustáveis por variável de ambiente no crontab.
+# Limites ajustÃ¡veis por variÃ¡vel de ambiente no crontab.
 set -uo pipefail
 NUCLEOS=$(nproc)
-ALTA=${VIGIA_ALTA:-$(( NUCLEOS * 85 / 100 ))}   # carga 1 min acima disso = alta (6 núcleos -> 5)
+ALTA=${VIGIA_ALTA:-$(( NUCLEOS * 85 / 100 ))}   # carga 1 min acima disso = alta (6 nÃºcleos -> 5)
 BAIXA=${VIGIA_BAIXA:-$(( NUCLEOS / 2 ))}         # abaixo disso = pode retomar
 DIR="$HOME/projects/psique/logs"; mkdir -p "$DIR"
 LOG="$DIR/vigia.log"; ESTADO="$DIR/vigia.estado"
+exec 9>"$DIR/vigia.lock"; flock -n 9 || exit 0   # não roda sobreposto
 
 carga=$(cut -d' ' -f1 /proc/loadavg)
 livre=$(awk '/MemAvailable/{printf "%d", $2/1024}' /proc/meminfo)
-# CPU instant�nea (o %cpu do ps � a m�dia da vida inteira do processo)
+# CPU instantânea (o %cpu do ps é a média da vida inteira do processo)
 topo=$(top -bn1 -o %CPU | awk 'NR==8{print $12" "$9"%"}')
 alta=$(awk -v c="$carga" -v l="$ALTA" 'BEGIN{print (c>l)?1:0}')
 baixa=$(awk -v c="$carga" -v l="$BAIXA" 'BEGIN{print (c<l)?1:0}')
@@ -36,6 +37,6 @@ fi
 [ "$seguidas" -ge 3 ] && [ -z "$jobs_rodando" ] && [ $((seguidas % 10)) = 3 ] && \
   echo "$agora ALERTA carga alta sem job do Psique; processo mais pesado: $topo" >> "$LOG"
 
-# mantém o log pequeno (últimas 5000 linhas, ~3,5 dias)
+# mantÃ©m o log pequeno (Ãºltimas 5000 linhas, ~3,5 dias)
 [ "$(wc -l < "$LOG")" -gt 6000 ] && tail -n 5000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
 exit 0

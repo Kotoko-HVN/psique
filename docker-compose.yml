@@ -112,6 +112,7 @@ services:
     cpus: "0.5"
     mem_limit: 256m
     image: postgres:16-alpine
+    user: "1000:1000"  # dumps legíveis pelo usuário do servidor
     restart: unless-stopped
     environment:
       PGHOST: db
