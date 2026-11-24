@@ -6,7 +6,7 @@ import { Sidebar } from './Sidebar'
 import { CommandPalette } from './CommandPalette'
 import { Kbd, teclaMod } from './ui'
 
-const CHAVE_SIDEBAR = 'psique.sidebar'
+const CHAVE_SIDEBAR = 'psique.menulat'
 
 const NOME_PERFIL: Record<string, string> = {
   estudante: 'Estudante', profissional: 'Profissional', curador: 'Curadoria',
@@ -46,7 +46,7 @@ export function Layout() {
       <Sidebar aberta={aberta} alternar={alternar} movelAberta={movel} fecharMovel={() => setMovel(false)} />
       <div className="principal">
         <header className="topo">
-          <button className="btn btn--sutil btn--icone topo__menu" onClick={() => setMovel(true)} aria-label="Abrir menu" aria-controls="sidebar" aria-expanded={movel}>
+          <button className="btn btn--sutil btn--icone topo__menu" onClick={() => setMovel(true)} aria-label="Abrir menu" aria-controls="menulat" aria-expanded={movel}>
             <Menu size={18} strokeWidth={1.5} />
           </button>
           <button className="topo__busca" onClick={() => setPaleta(true)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
@@ -65,7 +65,7 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
-      {movel && <div className="sidebar-fundo" onClick={() => setMovel(false)} aria-hidden="true" />}
+      {movel && <div className="menulat-fundo" onClick={() => setMovel(false)} aria-hidden="true" />}
       {paleta && <CommandPalette fechar={() => setPaleta(false)} />}
     </div>
   )

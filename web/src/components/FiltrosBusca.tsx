@@ -11,7 +11,7 @@ const ops = (xs: (Item | null | undefined)[]): Op[] =>
   [...new Map(xs.filter((x): x is Item => !!x).map((x) => [x.id, { valor: String(x.id), rotulo: x.nome }])).values()]
     .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
 
-export function FiltrosBusca({ valores, onChange, semAnteriores }: { valores: Filtros; onChange: (f: Partial<Filtros>) => void; semAnteriores?: boolean }) {
+export function FiltrosBusca({ valores, onChange, semAnteriores, aberto }: { aberto?: boolean; valores: Filtros; onChange: (f: Partial<Filtros>) => void; semAnteriores?: boolean }) {
   const [l, setL] = useState<Listas>({ eixos: [], tipos: [], fontes: [], categorias: [] })
   useEffect(() => {
     // falha aqui só esvazia os filtros; a busca continua funcionando
@@ -31,7 +31,7 @@ export function FiltrosBusca({ valores, onChange, semAnteriores }: { valores: Fi
     </Select>
   )
   return (
-    <div className="filtros">
+    <div id="filtros-busca" className={`filtros${aberto ? ' filtros--abertos' : ''}`}>
       {sel('Eixo', 'eixo', l.eixos)}
       {sel('Categoria', 'categoria', l.categorias)}
       {sel('Tipo', 'tipo', l.tipos)}

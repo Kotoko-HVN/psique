@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CircleAlert, Search, SearchX } from 'lucide-react'
+import { CircleAlert, ListFilter, Search, SearchX } from 'lucide-react'
 import { api } from '../api'
 import { Button, Kbd } from '../components/ui'
 import { Empty } from '../components/Empty'
@@ -25,6 +25,8 @@ export function Busca() {
   const [dados, setDados] = useState<Resposta | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false)
+  const nFiltros = (['eixo', 'categoria', 'tipo', 'fonte'] as const).filter((k) => filtros[k]).length + (filtros.anteriores ? 1 : 0)
   const campo = useRef<HTMLInputElement>(null)
 
   function atualizar(mudancas: Record<string, string | null>) {
@@ -84,7 +86,10 @@ export function Busca() {
         <Kbd>/</Kbd>
       </form>
 
-      <FiltrosBusca valores={filtros} onChange={(f) => atualizar(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === false ? null : String(v)])))} />
+      <Button className="busca__filtros-botao" pequeno onClick={() => setFiltrosAbertos(!filtrosAbertos)} aria-expanded={filtrosAbertos} aria-controls="filtros-busca">
+        <ListFilter size={14} strokeWidth={1.5} aria-hidden="true" /> Filtros{nFiltros ? ` (${nFiltros})` : ''}
+      </Button>
+      <FiltrosBusca aberto={filtrosAbertos} valores={filtros} onChange={(f) => atualizar(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === false ? null : String(v)])))} />
 
       {!q.trim() ? (
         <Empty icone={<Search size={28} strokeWidth={1.25} />} titulo="Busque nas Referências Técnicas" texto="Digite uma frase ou termo. Cada resultado mostra a página exata e abre o PDF já com o trecho destacado." />
@@ -116,14 +121,14 @@ export function Busca() {
             )}
           </section>
           {dados.por_publicacao.length > 0 && (
-            <aside className="busca__lateral" aria-label="Por publicação">
-              <h2 className="busca__lateral-titulo">Por publicação</h2>
+            <details className="busca__lateral" open={!window.matchMedia('(max-width: 640px)').matches}>
+              <summary className="busca__lateral-titulo">Por publicação ({dados.por_publicacao.length})</summary>
               <ul>
                 {dados.por_publicacao.map((p) => (
                   <li key={p.publicacao_id}><Link to={`/acervo/${p.publicacao_id}`}>{p.titulo}</Link><span className="mono muted">{p.ocorrencias}</span></li>
                 ))}
               </ul>
-            </aside>
+            </details>
           )}
         </div>
       )}

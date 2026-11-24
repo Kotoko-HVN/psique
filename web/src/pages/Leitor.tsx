@@ -156,8 +156,8 @@ export function Leitor() {
         )}
         <span className="leitor__espaco" />
         {ficha?.url_oficial && (
-          <a className="btn btn--sutil btn--pequeno" href={ficha.url_oficial} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={14} strokeWidth={1.5} aria-hidden="true" /> Fonte oficial
+          <a className="btn btn--sutil btn--pequeno" aria-label="Fonte oficial" href={ficha.url_oficial} target="_blank" rel="noopener noreferrer">
+            <ExternalLink size={14} strokeWidth={1.5} aria-hidden="true" /> <span className="leitor__rot">Fonte oficial</span>
             {ficha.data_conferencia_fonte && <span className="mono muted">conferido em {dataBR(ficha.data_conferencia_fonte)}</span>}
           </a>
         )}
