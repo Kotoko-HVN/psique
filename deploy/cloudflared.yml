@@ -1,0 +1,8 @@
+# Túnel "psique" (conta kerlonr.com.br). Criado por scripts/criar-tunel.sh.
+tunnel: 5d2cd917-3115-4cfe-adaa-a58c49cb0a19
+credentials-file: /etc/cloudflared/tunnel.json
+no-autoupdate: true
+ingress:
+  - hostname: psique.kerlonr.com.br
+    service: http://web:80
+  - service: http_status:404

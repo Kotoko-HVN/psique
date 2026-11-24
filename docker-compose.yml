@@ -69,5 +69,62 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    build: ./web
+    image: psique-web:local
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8098}:80"   # só local; o público entra pelo túnel
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # Túnel Cloudflare: publica o web em https://psique.kerlonr.com.br sem abrir portas.
+  # Credencial em deploy/tunnel.json (fora do git; criada por scripts/criar-tunel.sh).
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.0
+    restart: unless-stopped
+    user: "1000"   # dono do deploy/tunnel.json (chmod 600) no servidor
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./deploy/cloudflared.yml:/etc/cloudflared/config.yml:ro
+      - ./deploy/tunnel.json:/etc/cloudflared/tunnel.json:ro
+    depends_on:
+      - web
+
+  # Backup diário do banco (pg_dump), 14 dias de retenção em ./backups.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        umask 077
+        while true; do
+          # grava em .tmp e só renomeia se o dump terminou: falha nunca deixa um .dump truncado
+          f=/backups/psique-$$(date +%Y%m%d-%H%M)
+          if pg_dump -Fc -f "$$f.tmp" && [ -s "$$f.tmp" ]; then
+            mv "$$f.tmp" "$$f.dump" && echo "backup ok: $$f.dump"
+          else
+            rm -f "$$f.tmp"; echo "BACKUP FALHOU" >&2
+          fi
+          find /backups -name '*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+
 volumes:
   pgdata:
