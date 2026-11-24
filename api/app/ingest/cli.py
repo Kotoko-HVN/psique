@@ -1,0 +1,178 @@
+"""CLI de carga: `python -m app.ingest.cli seed` e `python -m app.ingest.cli ingest <pasta>`."""
+import argparse
+import csv
+import hashlib
+import os
+import time
+from concurrent.futures import ProcessPoolExecutor
+from datetime import date
+from pathlib import Path
+
+import yaml
+from sqlalchemy import create_engine, text
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
+
+from app import models as m
+from app.config import settings
+from app.ingest import extrair, leis, paginacao
+from app.ingest.catalogo import EntradaCatalogo, carregar
+
+DADOS = Path(os.environ.get("DADOS_DIR", "/dados"))
+NOMES_TIPO = {"referencia_tecnica": "referência técnica", "gestores": "documento para gestores",
+              "seminario": "seminário"}
+
+
+def _obter(db: Session, modelo, **chave):
+    obj = db.query(modelo).filter_by(**chave).first()
+    if not obj:
+        obj = modelo(**chave)
+        db.add(obj)
+        db.flush()
+    return obj
+
+
+def seed(db: Session, dados: Path = DADOS) -> None:
+    from argon2 import PasswordHasher
+
+    for e in carregar(dados / "catalogo.yaml"):
+        _obter(db, m.FonteEmissora, nome=e.fonte)
+        _obter(db, m.TipoDocumento, nome=NOMES_TIPO.get(e.tipo, e.tipo))
+        for c in e.categorias:
+            _obter(db, m.CategoriaFonte, nome=c)
+    for eixo in yaml.safe_load((dados / "eixos.yaml").read_text(encoding="utf-8")):
+        _obter(db, m.EixoTematico, nome=eixo["nome"])
+    with open(dados / "municipios_rs.csv", encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if not db.query(m.Municipio).filter_by(codigo_ibge=r["codigo_ibge"]).first():
+                db.add(m.Municipio(codigo_ibge=r["codigo_ibge"], nome=r["nome"], uf=r["uf"]))
+    email, senha = os.environ.get("ADMIN_EMAIL"), os.environ.get("ADMIN_SENHA")
+    if email and senha and not db.query(m.Usuario).filter(
+            text("lower(email) = lower(:e)").bindparams(e=email)).first():
+        db.add(m.Usuario(nome="Administrador", email=email, perfil="admin",
+                         senha_hash=PasswordHasher().hash(senha)))
+    db.commit()
+
+
+def _publicacao(db: Session, e: EntradaCatalogo, catalogo: list[EntradaCatalogo]) -> m.Publicacao:
+    pub = db.query(m.Publicacao).filter_by(arquivo_origem=e.arquivo).first()
+    if pub:
+        return pub
+    obra_id = None
+    if e.obra:
+        # sem coluna de slug: a obra é a das edições irmãs já ingeridas; senão nasce com o
+        # título da edição mais antiga do catálogo
+        irmas = sorted((x for x in catalogo if x.obra == e.obra), key=lambda x: x.edicao)
+        existente = db.query(m.Publicacao.obra_id).filter(
+            m.Publicacao.arquivo_origem.in_([x.arquivo for x in irmas]),
+            m.Publicacao.obra_id.is_not(None)).first()
+        if existente:
+            obra_id = existente[0]
+        else:
+            obra = m.Obra(titulo=irmas[0].titulo)
+            db.add(obra)
+            db.flush()
+            obra_id = obra.id
+    pub = m.Publicacao(
+        titulo=e.titulo, url_oficial=e.url_oficial, data_site=e.data_site, data_obra=e.data_obra,
+        tipo_id=_obter(db, m.TipoDocumento, nome=NOMES_TIPO.get(e.tipo, e.tipo)).id,
+        fonte_id=_obter(db, m.FonteEmissora, nome=e.fonte).id,
+        data_conferencia_fonte=date.today(), obra_id=obra_id, edicao=e.edicao,
+        arquivo_origem=e.arquivo)
+    db.add(pub)
+    db.flush()
+    for c in e.categorias:
+        db.add(m.PublicacaoCategoria(
+            publicacao_id=pub.id, categoria_id=_obter(db, m.CategoriaFonte, nome=c).id))
+    m.recalcular_edicao_atual(db, obra_id)
+    return pub
+
+
+def _gravar(db: Session, pub: m.Publicacao, caminho: Path, hash_: str, textos: list[str]) -> bool:
+    """Grava uma versão nova; devolve True se substituiu uma versão vigente anterior."""
+    antiga = db.query(m.VersaoArquivo).filter_by(publicacao_id=pub.id, vigente=True).first()
+    if antiga:
+        antiga.vigente = False  # trigger propaga às páginas
+        db.flush()
+    v = m.VersaoArquivo(publicacao_id=pub.id, hash_sha256=hash_, caminho=caminho.name,
+                        tamanho_bytes=caminho.stat().st_size, vigente=True)
+    db.add(v)
+    db.flush()
+    impressos = paginacao.numeros_impressos(textos)
+    cur = db.connection().connection.cursor()  # psycopg, mesma transação da sessão
+    with cur.copy("COPY pagina (versao_id, numero_pdf, numero_impresso, texto, vigente) "
+                  "FROM STDIN") as cp:
+        for i, (t, n) in enumerate(zip(textos, impressos), 1):
+            cp.write_row((v.id, i, n, t, True))
+    ids = dict(db.execute(text("SELECT numero_pdf, id FROM pagina WHERE versao_id = :v"),
+                          {"v": v.id}).all())
+    citacoes = [(i, n) for i, t in enumerate(textos, 1) for n in leis.citacoes(t)]
+    if citacoes:
+        # ano 0 = ainda não conferido; `trazer-lei` (Task 8) preenche
+        numeros = sorted({n for _, n in citacoes})
+        lei_id = dict(db.execute(text("SELECT numero, min(id) FROM lei WHERE tipo_norma = 'Lei' "
+                                      "AND numero = ANY(:ns) GROUP BY numero"), {"ns": numeros}).all())
+        for n in numeros:
+            if n not in lei_id:
+                lei_id[n] = db.execute(insert(m.Lei).returning(m.Lei.id), {
+                    "numero": n, "ano": 0, "situacao_vigencia": "não conferida"}).scalar_one()
+        db.execute(insert(m.CitacaoLei).on_conflict_do_nothing(),
+                   [{"lei_id": lei_id[n], "pagina_id": ids[i]} for i, n in citacoes])
+    return antiga is not None
+
+
+def ingerir(db: Session, pasta: Path, catalogo: list[EntradaCatalogo],
+            processos: int = 4) -> dict:
+    t0 = time.time()
+    por_arquivo = {e.arquivo: e for e in catalogo}
+    res = {"novos": 0, "versoes": 0, "pulados": 0, "sem_catalogo": [], "conferir": []}
+    pendentes = []  # (entrada, caminho, hash)
+    for caminho in sorted(pasta.glob("*.pdf")):
+        e = por_arquivo.get(caminho.name)
+        if not e:
+            res["sem_catalogo"].append(caminho.name)
+            continue
+        h = hashlib.sha256(caminho.read_bytes()).hexdigest()
+        if db.query(m.VersaoArquivo).filter_by(hash_sha256=h).first():
+            res["pulados"] += 1
+        else:
+            pendentes.append((e, caminho, h))
+    if processos > 1 and len(pendentes) > 1:
+        with ProcessPoolExecutor(processos) as ex:
+            textos = list(ex.map(extrair.paginas, [c for _, c, _ in pendentes]))
+    else:
+        textos = [extrair.paginas(c) for _, c, _ in pendentes]
+    for (e, caminho, h), pgs in zip(pendentes, textos):
+        nova_versao = _gravar(db, _publicacao(db, e, catalogo), caminho, h, pgs)
+        res["versoes" if nova_versao else "novos"] += 1
+        if e.conferir:
+            res["conferir"].append(e.arquivo)
+        db.commit()
+    res["tempo"] = time.time() - t0
+    return res
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="python -m app.ingest.cli")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("seed")
+    p = sub.add_parser("ingest")
+    p.add_argument("pasta", type=Path)
+    p.add_argument("--processos", type=int, default=4)
+    a = ap.parse_args()
+    with Session(create_engine(settings.database_url_owner)) as db:
+        if a.cmd == "seed":
+            seed(db)
+            print("seed ok")
+        else:
+            r = ingerir(db, a.pasta, carregar(DADOS / "catalogo.yaml"), min(a.processos, 4))
+            print(f"{r['novos']} novos, {r['versoes']} versões, {r['pulados']} pulados, "
+                  f"{r['tempo']:.1f}s")
+            if r["sem_catalogo"]:
+                print("sem entrada no catálogo:", ", ".join(r["sem_catalogo"]))
+            if r["conferir"]:
+                print(f"conferir=true ({len(r['conferir'])}):", ", ".join(r["conferir"]))
+
+
+if __name__ == "__main__":
+    main()
