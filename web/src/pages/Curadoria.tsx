@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CircleAlert } from 'lucide-react'
+import { Check, CircleAlert, X } from 'lucide-react'
 import { api } from '../api'
 import { Badge } from '../components/Badge'
 import { Button, Input, Select } from '../components/ui'
@@ -47,18 +47,20 @@ function Sugestoes() {
   const toast = useToast()
   const { dados, erro, recarregar } = useLista<Sugestao[]>('/curadoria/sugestoes')
   const [marcadas, setMarcadas] = useState<Set<number>>(new Set())
-  const [foco, setFoco] = useState<number | null>(null)
+  const [foco, setFoco] = useState<number[]>([])
 
-  async function decidir(acao: 'confirmar' | 'rejeitar') {
-    const ids = marcadas.size ? [...marcadas] : foco != null ? [foco] : []
-    if (!ids.length) return toast('Marque ou selecione uma sugestão.', 'info')
+  async function decidir(acao: 'confirmar' | 'rejeitar', alvo?: number[]) {
+    const ids = alvo ?? (marcadas.size ? [...marcadas] : foco)
+    if (!ids.length) return
     const r = await Promise.allSettled(ids.map((id) => api(`/classificacoes/${id}/${acao}`, { method: 'POST' })))
     const falhas = r.filter((x) => x.status === 'rejected').length
-    toast(falhas ? `${falhas} de ${ids.length} falharam.` : acao === 'confirmar' ? 'Sugestões aceitas.' : 'Sugestões rejeitadas.', falhas ? 'erro' : 'ok')
+    const n = ids.length - falhas
+    const verbo = acao === 'confirmar' ? 'aceita' : 'rejeitada'
+    toast(falhas ? `${falhas} de ${ids.length} falharam.` : n === 1 ? `1 sugestão ${verbo}.` : `${n} sugestões ${verbo}s.`, falhas ? 'erro' : 'ok')
     setMarcadas(new Set()); recarregar()
   }
 
-  // a = aceitar, r = rejeitar (marcadas, ou a linha em foco)
+  // a = aceitar, r = rejeitar (marcadas, ou a publicação em foco)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName) && (e.target as HTMLInputElement).type !== 'checkbox') return
@@ -71,23 +73,38 @@ function Sugestoes() {
 
   if (!dados) return <Estado erro={erro} recarregar={recarregar} />
   if (!dados.length) return <Empty titulo="Nenhuma sugestão pendente" texto="Quando a IA sugerir eixos para publicações novas, elas aparecem aqui para revisão." />
-  const alternar = (id: number) => setMarcadas((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
+  // uma linha por publicação, com um chip por eixo sugerido
+  const grupos = [...dados.reduce((m, s) => m.set(s.publicacao_id, [...(m.get(s.publicacao_id) ?? []), s]), new Map<number, Sugestao[]>()).values()]
+  const todas = dados.map((d) => d.id)
+  const alternar = (ids: number[]) => setMarcadas((s) => { const n = new Set(s); const todos = ids.every((i) => n.has(i)); ids.forEach((i) => (todos ? n.delete(i) : n.add(i))); return n })
+  const alvo = marcadas.size || foco.length
   return (
     <>
       <div className="barra-acoes">
-        <Button variante="sutil" pequeno onClick={() => setMarcadas(marcadas.size === dados.length ? new Set() : new Set(dados.map((d) => d.id)))}>{marcadas.size === dados.length ? 'Desmarcar todas' : 'Marcar todas'}</Button>
-        <Button variante="primario" pequeno onClick={() => decidir('confirmar')}>Aceitar <kbd className="kbd">a</kbd></Button>
-        <Button pequeno onClick={() => decidir('rejeitar')}>Rejeitar <kbd className="kbd">r</kbd></Button>
-        <span className="muted">{marcadas.size} marcadas</span>
+        <Button variante="sutil" pequeno onClick={() => setMarcadas(marcadas.size === todas.length ? new Set() : new Set(todas))}>{marcadas.size === todas.length ? 'Desmarcar todas' : 'Marcar todas'}</Button>
+        <Button variante="primario" pequeno disabled={!alvo} onClick={() => decidir('confirmar')}>Aceitar{alvo ? ` (${alvo})` : ''} <kbd className="kbd">a</kbd></Button>
+        <Button pequeno disabled={!alvo} onClick={() => decidir('rejeitar')}>Rejeitar{alvo ? ` (${alvo})` : ''} <kbd className="kbd">r</kbd></Button>
+        <span className="muted">{marcadas.size} {marcadas.size === 1 ? 'marcada' : 'marcadas'}</span>
       </div>
       <ul className="resultados">
-        {dados.map((s) => (
-          <li key={s.id} className="resultado resultado--linha" tabIndex={0} onFocus={() => setFoco(s.id)} aria-current={foco === s.id ? 'true' : undefined}>
-            <input type="checkbox" checked={marcadas.has(s.id)} onChange={() => alternar(s.id)} aria-label={`Selecionar ${s.titulo}`} />
-            <span className="resultado__titulo">{s.titulo}</span>
-            <Badge variante="ia">{s.eixo.nome}</Badge>
-          </li>
-        ))}
+        {grupos.map((g) => {
+          const ids = g.map((s) => s.id)
+          return (
+            <li key={g[0].publicacao_id} className="resultado resultado--linha" tabIndex={0} onFocus={() => setFoco(ids)} aria-current={foco[0] === ids[0] ? 'true' : undefined}>
+              <input type="checkbox" checked={ids.every((i) => marcadas.has(i))} onChange={() => alternar(ids)} aria-label={`Selecionar ${g[0].titulo}`} />
+              <span className="resultado__titulo">{g[0].titulo}</span>
+              <span className="chips">
+                {g.map((s) => (
+                  <span key={s.id} className="chip-eixo">
+                    <Badge variante="ia">{s.eixo.nome}</Badge>
+                    <Button variante="sutil" pequeno icone aria-label={`Aceitar eixo ${s.eixo.nome}`} onClick={() => decidir('confirmar', [s.id])}><Check size={14} strokeWidth={1.5} /></Button>
+                    <Button variante="sutil" pequeno icone aria-label={`Rejeitar eixo ${s.eixo.nome}`} onClick={() => decidir('rejeitar', [s.id])}><X size={14} strokeWidth={1.5} /></Button>
+                  </span>
+                ))}
+              </span>
+            </li>
+          )
+        })}
       </ul>
     </>
   )
@@ -166,6 +183,8 @@ function Catalogo() {
 }
 
 type Lei = { numero: number | string; ano: number | null; total_paginas: number; total_publicacoes: number; situacao: string | null }
+/** "Lei nº 8.080/1990" (ou "Lei nº 8.080" sem ano). */
+const rotuloLei = (l: Lei) => `Lei nº ${Number(l.numero).toLocaleString('pt-BR')}${l.ano ? `/${l.ano}` : ''}`
 const SITUACOES = ['não conferida', 'em vigor', 'revogada', 'alterada']
 
 function Leis() {
@@ -186,7 +205,7 @@ function Leis() {
         <tbody>
           {dados.map((l) => (
             <tr key={`${l.numero}-${l.ano}`}>
-              <th scope="row">{l.numero}{l.ano ? `/${l.ano}` : ''}</th>
+              <th scope="row">{rotuloLei(l)}</th>
               <td className="mono">{l.total_paginas}</td>
               <td className="mono">{l.total_publicacoes}</td>
               <td><Select rotulo="Situação" className="sel-compacto" value={l.situacao ?? ''} onChange={(e) => mudar(l, e.target.value)}>

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Bookmark, CircleAlert, Pencil, Trash2 } from 'lucide-react'
 import { api } from '../api'
 import { Badge } from '../components/Badge'
-import { Button, Input } from '../components/ui'
+import { BotaoCitar } from '../components/BotaoCitar'
+import { Button, Input, Select } from '../components/ui'
 import { Empty } from '../components/Empty'
 import { Spinner } from '../components/Spinner'
 import { useToast } from '../components/Toast'
@@ -15,6 +16,17 @@ type Trecho = {
 }
 type Detalhe = Lista & { trechos: Trecho[] }
 
+/** Texto recolhido em ~3 linhas; "Ver mais" expande. */
+function TrechoTexto({ texto }: { texto: string }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <>
+      <blockquote className={`resultado__trecho${aberto ? '' : ' trecho--recolhido'}`}>{texto}</blockquote>
+      {texto.length > 240 && <Button variante="sutil" pequeno onClick={() => setAberto(!aberto)} aria-expanded={aberto}>{aberto ? 'Ver menos' : 'Ver mais'}</Button>}
+    </>
+  )
+}
+
 export function Listas() {
   const toast = useToast()
   const [listas, setListas] = useState<Lista[] | null>(null)
@@ -24,11 +36,12 @@ export function Listas() {
   const [nome, setNome] = useState('')
   const [erroNome, setErroNome] = useState<string | null>(null)
   const [editando, setEditando] = useState<string | null>(null)
+  const [filtro, setFiltro] = useState('')
 
   const carregar = useCallback(() => api<Lista[]>('/listas').then((l) => { setListas(l); setErro(null); setSel((s) => s ?? l[0]?.id ?? null) }).catch((e: Error) => setErro(e.message)), [])
   useEffect(() => { carregar() }, [carregar])
   const abrir = useCallback((id: number) => api<Detalhe>(`/listas/${id}`).then(setDet).catch((e: Error) => toast(e.message, 'erro')), [toast])
-  useEffect(() => { setDet(null); if (sel != null) abrir(sel) }, [sel, abrir])
+  useEffect(() => { setDet(null); setFiltro(''); if (sel != null) abrir(sel) }, [sel, abrir])
 
   // 422 do nome (LGPD) vem em pt-BR do backend e é mostrado no campo
   async function criar(e: React.FormEvent) {
@@ -68,7 +81,7 @@ export function Listas() {
           <div className="listas">
             <aside>
               <form onSubmit={criar} className="listas__nova">
-                <Input rotulo="Nova lista" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} erro={editando == null ? erroNome : null} placeholder="Ex.: Atuação no CRAS" />
+                <Input rotulo="Nova lista" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} erro={editando == null ? erroNome : null} placeholder="Ex.: Atuação no CRAS (não use nomes de pessoas)" />
                 <Button variante="primario" type="submit" disabled={!nome.trim()}>Criar</Button>
               </form>
               <ul className="listas__itens">
@@ -97,18 +110,24 @@ export function Listas() {
                         </form>
                       )}
                     </div>
+                    {det.trechos.length > 0 && (() => {
+                      const etqs = [...new Map(det.trechos.map((t) => [t.etiqueta.id, t.etiqueta.nome])).entries()]
+                      return etqs.length > 1 && <Select rotulo="Filtrar por etiqueta" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+                        <option value="">Todas</option>{etqs.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select>
+                    })()}
                     {!det.trechos.length ? <Empty titulo="Lista vazia" texto="Salve trechos pela busca ou pelo leitor." acao={<Link className="btn" to="/busca">Ir para a busca</Link>} /> : (
                       <ul className="resultados">
-                        {det.trechos.map((t) => (
+                        {det.trechos.filter((t) => !filtro || String(t.etiqueta.id) === filtro).map((t) => (
                           <li key={t.id} className="resultado">
                             <div className="resultado__topo">
                               <h3 className="resultado__titulo"><Link to={`/acervo/${t.publicacao_id}`}>{t.titulo}</Link></h3>
                               <Badge variante="destaque">{t.etiqueta.nome}</Badge>
                               <span className="mono resultado__pagina">p. {t.pagina_pdf}{t.pagina_impressa != null && t.pagina_impressa !== t.pagina_pdf ? ` (impressa ${t.pagina_impressa})` : ''}</span>
                             </div>
-                            <blockquote className="resultado__trecho">{t.texto}</blockquote>
+                            <TrechoTexto texto={t.texto} />
                             <div className="resultado__acoes">
                               <Link className="btn btn--pequeno" to={`/ler/${t.versao_id}/${t.pagina_pdf}?pub=${t.publicacao_id}`}>Abrir no leitor</Link>
+                              <BotaoCitar publicacaoId={t.publicacao_id} paginaPdf={t.pagina_pdf} pequeno />
                               <Button variante="perigo" pequeno onClick={() => removerTrecho(t.id)}>Remover</Button>
                             </div>
                           </li>

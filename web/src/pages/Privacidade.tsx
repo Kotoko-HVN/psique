@@ -9,6 +9,11 @@ import { useToast } from '../components/Toast'
 
 type Consultas = { total: number; itens: { id: number; usuario_id: number | null; usuario_email: string | null; termo: string; criado_em: string; prazo_guarda: string; anonimizado: boolean }[] }
 type Acesso = { usuario_email: string; recurso: string; criado_em: string }
+/** "registro_consulta?pagina=2" -> "Consultas registradas (página 2)". */
+const recurso = (r: string) => {
+  const m = /^registro_consulta(?:\?pagina=(\d+))?$/.exec(r)
+  return m ? `Consultas registradas${m[1] ? ` (página ${m[1]})` : ''}` : r
+}
 const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR')
 
 export function Privacidade() {
@@ -77,7 +82,7 @@ export function Privacidade() {
         {!acessos ? <Spinner rotulo="Carregando log" /> : !acessos.length ? <p className="muted">Nenhum acesso registrado.</p> : (
           <div className="tabela-rolagem"><table className="tabela">
             <thead><tr><th scope="col">Quando</th><th scope="col">Usuário</th><th scope="col">Recurso</th></tr></thead>
-            <tbody>{acessos.map((a, i) => <tr key={i}><td className="mono">{quando(a.criado_em)}</td><td>{a.usuario_email}</td><td>{a.recurso}</td></tr>)}</tbody>
+            <tbody>{acessos.map((a, i) => <tr key={i}><td className="mono">{quando(a.criado_em)}</td><td>{a.usuario_email}</td><td>{recurso(a.recurso)}</td></tr>)}</tbody>
           </table></div>
         )}
       </section>
