@@ -14,6 +14,7 @@ from app import models as m
 from app.config import settings
 from app.db import get_db
 from app.main import app
+from app.seguranca import criar_cookie
 
 _n = count(1)
 
@@ -60,7 +61,7 @@ def db(engine):
 @pytest.fixture
 def client(db):
     app.dependency_overrides[get_db] = lambda: db
-    yield TestClient(app)
+    yield TestClient(app, base_url="https://testserver", headers={"X-Requested-With": "psique"})
     app.dependency_overrides.clear()
 
 
@@ -129,6 +130,6 @@ def fabrica(db):
 
 
 def login(client, usuario):
-    """Provisório: a Task 4 define a sessão real; aqui só deixa o cookie com o id do usuário."""
-    client.cookies.set("psique_sessao", str(usuario.id))
+    """Cookie de sessão válido, sem passar pelo rate limit do login."""
+    client.cookies.set("psique_sessao", criar_cookie(usuario.id, usuario.versao_sessao))
     return client

@@ -110,6 +110,7 @@ class Usuario(Base):
     municipio_id: Mapped[int | None] = _fk("municipio.id", nulo=True)
     municipio_texto: Mapped[str | None] = mapped_column(Text)
     ativo: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    versao_sessao: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
