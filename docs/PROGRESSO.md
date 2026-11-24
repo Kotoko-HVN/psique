@@ -3,29 +3,29 @@
 Arquivo de retomada: diz onde o trabalho parou. Atualizado ao fim de cada tarefa.
 Plano: `docs/superpowers/plans/2026-11-24-psique.md` · Design: `docs/superpowers/specs/2026-11-24-psique-design.md`
 
-## Estado (24/11/2026 ~04:05)
+## Estado (24/11/2026 ~07:50) — CONCLUÍDO
 
-| Tarefa | Situação |
-|---|---|
-| 1 Esqueleto, repositório (github.com/kerlonr/psique, privado) | feito |
-| 2 Modelo de dados + migrações 0001–0005 | feito |
-| 3 Ingestão (41 pub., 5.683 pág., 6,9 s; PDFs imutáveis por hash em dados/versoes) | feito |
-| 4 Autenticação, perfis, CSRF, rate limit | feito |
-| 5 Busca FTS (p95 126 ms; consulta por nº de lei) | feito |
-| 6 Publicações, leitor, citação ABNT | feito |
-| 7 Listas/trechos/conta | feito |
-| 8 Curadoria, IA de eixos (Ollama, 2 threads), Lei 10.216 trazida | feito (IA ainda sugerindo em background) |
-| 9 Painel k-anônimo, privacidade, anonimização 90 dias | feito |
-| 10–13 Front-end (tema dark âmbar) | feito |
-| 14 Deploy + túnel psique.kerlonr.com.br | feito (no ar) |
-| 15 UX + documentação | docs feitos; correções da rodada 1 de UX em andamento |
-| Ops | limites de CPU/RAM no compose; vigia de carga no crontab (ops/vigia.sh) |
+Todas as 15 tarefas do plano feitas e publicadas em https://psique.kerlonr.com.br.
+
+- 91 testes automatizados passando no servidor; smoke OK.
+- Busca: p95 126 ms (requisito: 2 s). 41 publicações + Lei 10.216 (42), 5.683 páginas.
+- IA: 111 sugestões de eixos em 42 publicações aguardando revisão do curador.
+- Duas rodadas de teste de UX (desktop e celular) com correções aplicadas.
+- Revisão final: 1 crítico e 4 importantes corrigidos; restauração de backup ensaiada.
+- Servidor: limites de CPU/RAM por container e vigia de carga (ops/vigia.sh) no crontab.
+- Limpeza feita no PC e no servidor; contas de teste removidas.
+
+## Pendências conhecidas (não bloqueiam o uso)
+
+- Minors da revisão final não implementados (lista no fim de docs/08-testes.md ou abaixo):
+  owner do banco é superusuário do container; piso mínimo de carga no vigia; botão "Desfazer" na curadoria;
+  razão da IA nas sugestões; agrupar edições na busca; limpar cabeçalho de página nos trechos.
+- Categorias do site CREPOP: 13 publicações com categoria a conferir (`conferir: true` em dados/catalogo.yaml).
+- Demais leis citadas (181) ficam na fila "Leis pendentes" da curadoria.
 
 ## Próximo passo
 
-1. Terminar correções da UX rodada 1 (`.superpowers/sdd/2026-11-24-psique/ux-rodada-1-correcoes.md`), deploy, rodada 2 de UX.
-2. Atualizar docs (arquivos versionados em dados/versoes, vigia, porta 8010) e revisão final.
-3. LIMPEZA no PC e no servidor (lista no ledger `.superpowers/sdd/2026-11-24-psique/progress.md`).
+Nada obrigatório. Para mudar algo: ver docs/00-COMO-USAR.md (seção "Operar o servidor").
 
 ## Como verificar
 
