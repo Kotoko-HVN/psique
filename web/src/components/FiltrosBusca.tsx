@@ -6,28 +6,21 @@ type Op = { valor: string; rotulo: string }
 type Listas = { eixos: Op[]; tipos: Op[]; fontes: Op[]; categorias: Op[] }
 export type Filtros = { eixo: string; categoria: string; tipo: string; fonte: string; anteriores: boolean }
 
-// shortcut: tipo/fonte/categoria vêm de /publicacoes (sem endpoint próprio); aceita string ou {id,nome}. Trocar se surgir endpoint dedicado.
-const op = (v: unknown): Op | null => {
-  if (v == null || v === '') return null
-  if (typeof v === 'object') {
-    const o = v as { id?: unknown; nome?: unknown }
-    return o.id == null ? null : { valor: String(o.id), rotulo: String(o.nome ?? o.id) }
-  }
-  return { valor: String(v), rotulo: String(v) }
-}
-const unicos = (xs: (Op | null)[]) =>
-  [...new Map(xs.filter((x): x is Op => !!x).map((x) => [x.valor, x])).values()].sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
+type Item = { id: number; nome: string }
+const ops = (xs: (Item | null | undefined)[]): Op[] =>
+  [...new Map(xs.filter((x): x is Item => !!x).map((x) => [x.id, { valor: String(x.id), rotulo: x.nome }])).values()]
+    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
 
-export function FiltrosBusca({ valores, onChange }: { valores: Filtros; onChange: (f: Partial<Filtros>) => void }) {
+export function FiltrosBusca({ valores, onChange, semAnteriores }: { valores: Filtros; onChange: (f: Partial<Filtros>) => void; semAnteriores?: boolean }) {
   const [l, setL] = useState<Listas>({ eixos: [], tipos: [], fontes: [], categorias: [] })
   useEffect(() => {
     // falha aqui só esvazia os filtros; a busca continua funcionando
-    Promise.all([api<{ id: number; nome: string }[]>('/eixos'), api<Record<string, unknown>[]>('/publicacoes')])
+    Promise.all([api<Item[]>('/eixos'), api<{ tipo?: Item; fonte?: Item; categorias?: Item[] }[]>('/publicacoes')])
       .then(([eixos, pubs]) => setL({
-        eixos: eixos.map((e) => ({ valor: String(e.id), rotulo: e.nome })),
-        tipos: unicos(pubs.map((p) => op(p.tipo))),
-        fontes: unicos(pubs.map((p) => op(p.fonte))),
-        categorias: unicos(pubs.flatMap((p) => (Array.isArray(p.categorias) ? p.categorias : [p.categorias]).map(op))),
+        eixos: ops(eixos),
+        tipos: ops(pubs.map((p) => p.tipo)),
+        fontes: ops(pubs.map((p) => p.fonte)),
+        categorias: ops(pubs.flatMap((p) => p.categorias ?? [])),
       }))
       .catch(() => {})
   }, [])
@@ -43,7 +36,7 @@ export function FiltrosBusca({ valores, onChange }: { valores: Filtros; onChange
       {sel('Categoria', 'categoria', l.categorias)}
       {sel('Tipo', 'tipo', l.tipos)}
       {sel('Fonte', 'fonte', l.fontes)}
-      <Toggle ligado={valores.anteriores} onChange={(v) => onChange({ anteriores: v })}>Incluir edições e versões anteriores</Toggle>
+      {!semAnteriores && <Toggle ligado={valores.anteriores} onChange={(v) => onChange({ anteriores: v })}>Incluir edições e versões anteriores</Toggle>}
     </div>
   )
 }
