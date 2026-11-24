@@ -12,7 +12,8 @@ import { BotaoCitar } from '../components/BotaoCitar'
 import { SalvarTrecho } from '../components/SalvarTrecho'
 import { FaixaVigencia } from '../components/FaixaVigencia'
 
-GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+// ?v=2: invalida o worker antigo que ficou em cache (imutável) servido como octet-stream
+GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString() + '?v=2'
 
 type InfoPagina = { numero_pdf: number; numero_impresso: number | null; vigente: boolean; versao_atual_id: number | null; publicacao_id?: number }
 type Ficha = { url_oficial?: string | null; data_conferencia_fonte?: string | null }
