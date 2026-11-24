@@ -64,3 +64,12 @@ def test_acesso_ao_bruto_fica_logado(client, fabrica, db):
     assert r["total"] >= 1 and r["itens"][0]["usuario_email"]
     a = client.get("/api/privacidade/acessos").json()
     assert a[0]["usuario_email"] == enc.email and "registro_consulta" in a[0]["recurso"]
+
+
+def test_painel_perfil_com_poucos_usuarios_vira_outros(client, fabrica, db):
+    for _ in range(5):
+        _busca(db, fabrica.usuario("estudante"), "a")
+    _busca(db, fabrica.usuario("curador"), "b")
+    login(client, fabrica.usuario("gestor"))
+    perfis = {x["perfil"]: x["total"] for x in client.get("/api/painel/uso").json()["por_perfil"]}
+    assert perfis["estudante"] == 5 and "curador" not in perfis and perfis["Outros"] >= 1

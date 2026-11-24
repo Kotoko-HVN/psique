@@ -89,7 +89,8 @@ def sair(response: Response):
 
 
 @router.get("/auth/eu")
-def eu(u: m.Usuario = Depends(usuario_atual)):
+def eu(response: Response, u: m.Usuario = Depends(usuario_atual)):
+    response.headers["Cache-Control"] = "no-store"  # identidade nunca vem de cache
     return _publico(u)
 
 
