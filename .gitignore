@@ -1,0 +1,12 @@
+.env
+dados/acervo/
+deploy/tunnel.json
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+backups/
+.superpowers/
+test-results/
+playwright-report/
