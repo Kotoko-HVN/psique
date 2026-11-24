@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Entregável acadêmico (Banco de Dados EC4). Tudo aqui foi extraído de `api/app/models.py` e das migrações `api/alembic/versions/0001..0004`. O banco é PostgreSQL 16 com 19 tabelas.
+Entregável acadêmico (Banco de Dados EC4). Tudo aqui foi extraído de `api/app/models.py` e das migrações `api/alembic/versions/0001..0005`. O banco é PostgreSQL 16 com 19 tabelas.
 
 ## 1. Modelo conceitual (DER)
 
@@ -130,7 +130,7 @@ Observações:
 | publicacao_id | int | não | FK para `publicacao` |
 | numero | int | não | Ordem da versão dentro da publicação (1, 2, ...) |
 | hash_sha256 | varchar(64) | não | Impressão digital do arquivo; único; detecta mudança (RF-N04) |
-| caminho | text | não | Nome do PDF em `/pdfs` (ou a URL, no caso de lei) |
+| caminho | text | não | Nome do PDF em `/pdfs` (ou a URL, no caso de lei); o arquivo imutável da versão fica em `/versoes/<hash>.pdf` |
 | tamanho_bytes | bigint | não | Tamanho do arquivo |
 | vigente | boolean | não | Verdadeiro na versão que vale (RN-N01) |
 | data_coleta | timestamptz | não | Quando foi coletada; padrão `now()` |
@@ -286,7 +286,7 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO psique_app;
 
 Resultado: a aplicação web não faz DDL; não apaga publicações, versões, páginas, usuários, eixos nem leis; não altera versões nem páginas (só a ingestão, via owner); não altera o log de acesso (apenas insere). Só apaga o que é do próprio usuário (listas, trechos, histórico de buscas). O banco `psique_test` é criado no mesmo script e pertence ao owner.
 
-Limite conhecido: o `DELETE` em `publicacao_categoria` não foi concedido a `psique_app`; a edição de categorias de uma publicação pela Curadoria (`PATCH /api/publicacoes/{id}` com `categorias`) apaga e recria os vínculos, então falha em produção com "permission denied" enquanto não houver migração que conceda esse DELETE. Os testes rodam com o owner e não detectam isso.
+A migração 0005 concede também `GRANT DELETE ON publicacao_categoria TO psique_app`: a edição de categorias de uma publicação pela Curadoria (`PATCH /api/publicacoes/{id}` com `categorias`) apaga e recria os vínculos e precisa desse DELETE.
 
 ## 6. Busca em texto completo: configuração `pt_unaccent`
 
@@ -308,3 +308,4 @@ Ou seja, cada palavra passa primeiro por `unaccent` (remove acentos) e depois pe
 | 0002 | `versao_arquivo.numero` (NOT NULL, único por publicação); `lei.ano` passa a aceitar nulo |
 | 0003 | `usuario.versao_sessao` |
 | 0004 | `eixo_tematico.descricao` e `classificacao_eixo.criado_em` |
+| 0005 | `GRANT DELETE` em `publicacao_categoria` para `psique_app` |

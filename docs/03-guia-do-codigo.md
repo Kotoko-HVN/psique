@@ -9,7 +9,7 @@ psique/
 ├── api/                      back-end Python (FastAPI)
 │   ├── Dockerfile            imagem única psique-api:local (api, migrate e cli)
 │   ├── requirements*.txt     dependências com versão fixa
-│   ├── alembic/versions/     migrações 0001..0004 (SQL explícito)
+│   ├── alembic/versions/     migrações 0001..0005 (SQL explícito)
 │   ├── app/
 │   │   ├── main.py           cria o app, CSRF, registra os routers, /api/saude
 │   │   ├── config.py         variáveis de ambiente (Settings)

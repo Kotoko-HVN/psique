@@ -26,11 +26,11 @@ Para um arquivo só: `docker compose run --rm cli python -m pytest -q tests/test
 | `test_curadoria.py` | 5 | Estudante não classifica 403; confirmar sugestão registra revisor e data; IA com ids inválidos é descartada; leis pendentes ordenadas por páginas; `trazer-lei` liga a lei à publicação (com HTML injetado, sem rede) |
 | `test_lgpd.py` | 5 | Anonimiza só o que venceu e trunca a data; painel com k-anonimato por município e sem `usuario_id`; termo de um só usuário não aparece no ranking; gestor não vê o registro bruto 403; acesso ao bruto fica registrado |
 
-São 61 funções de teste, que a pytest expande em **75 casos** (alguns parametrizados).
+A última execução reuniu **87 casos** (as contagens por arquivo na tabela são da primeira versão e podem estar defasadas).
 
 ## Resultado atual
 
-Último resultado registrado (relatório das Tasks 7-9, executado no servidor): **75 passed** em três execuções seguidas. Rode o comando acima para confirmar o número atual: ele deve terminar sem falhas.
+Última execução no servidor (24/11/2026): **87 passed**. Rode o comando acima para confirmar o número atual: ele deve terminar sem falhas.
 
 ## Teste de desempenho
 
@@ -59,4 +59,3 @@ Medição registrada (150 buscas = 3 x 50 termos, contra a API no servidor): **m
 - **Extração de PDFs reais:** os testes usam PDFs gerados em memória; a ingestão dos 41 PDFs reais foi conferida por contagem (5.683 páginas, 5.549 com texto, 96,3% com página impressa).
 - **Chamada real ao Ollama e ao Planalto:** os testes injetam a resposta (HTTP simulado e HTML de exemplo).
 - **Anonimização agendada às 03:30:** o agendador não é exercitado; a função que ele chama é testada (`test_anonimiza_so_vencidos`).
-- **Permissão de DELETE em `publicacao_categoria` para `psique_app`:** não testada, e é um defeito conhecido (veja [04-modelo-de-dados.md](04-modelo-de-dados.md)).

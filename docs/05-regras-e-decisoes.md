@@ -35,7 +35,7 @@ O relatório do professor aponta quatro lugares onde as necessidades "não fecha
 
 **Onde:** `services/busca.py` (`p.vigente AND pub.edicao_atual` quando `anteriores` é falso), `models.recalcular_edicao_atual`, `ingest/cli.py::_gravar`, gatilhos e índice em `alembic/versions/0001_inicial.py`, `routers/publicacoes.py` (PDF por versão, ficha). Testes: `test_busca.py::test_busca_so_vigente_por_padrao_e_anteriores`, `test_edicao_antiga_so_com_anteriores`, `test_schema.py`, `test_publicacoes.py::test_pdf_versao_antiga_acessivel`, `test_ingest_db.py::test_ingest_nova_versao`.
 
-**Limite.** O PDF físico antigo só continua abrindo se o arquivo antigo não for sobrescrito no disco (ver [00-COMO-USAR.md](00-COMO-USAR.md), "Nova versão de um PDF").
+**Resolvido.** Cada versão tem arquivo próprio e imutável (`dados/versoes/<sha256>.pdf`), então o PDF antigo continua abrindo (ver [00-COMO-USAR.md](00-COMO-USAR.md), "Nova versão de um PDF").
 
 ### 3. Pressa × Revisão
 
@@ -70,7 +70,7 @@ O relatório do professor aponta quatro lugares onde as necessidades "não fecha
 | Regra | Onde é garantida | Arquivo | Teste |
 |---|---|---|---|
 | **RN-N01** Cada publicação tem exatamente uma versão vigente | **Banco:** índice único parcial `versao_vigente_unica` (no máximo uma). **Código:** a ingestão sempre cria a nova versão como vigente e desmarca a anterior na mesma transação (pelo menos uma) | `alembic/versions/0001_inicial.py`; `ingest/cli.py::_gravar` | `test_schema.py::test_uma_versao_vigente_por_publicacao`; `test_ingest_db.py::test_ingest_nova_versao` |
-| **RN-N02** Versão não vigente nunca é apagada | **Banco:** trigger `versao_sem_delete`; `psique_app` sem DELETE nem UPDATE em `versao_arquivo` e `pagina` | `0001_inicial.py` | `test_schema.py::test_versao_nao_pode_ser_apagada`, `test_app_role_sem_delete_em_publicacao` |
+| **RN-N02** Versão não vigente nunca é apagada | **Banco:** trigger `versao_sem_delete`; `psique_app` sem DELETE nem UPDATE em `versao_arquivo` e `pagina`. **Arquivo:** PDF imutável por hash em `dados/versoes/<sha256>.pdf` (a `api` só lê) | `0001_inicial.py` | `test_schema.py::test_versao_nao_pode_ser_apagada`, `test_app_role_sem_delete_em_publicacao` |
 | **RN-N03** Cópia de trabalho; exibe endereço oficial e data de conferência | **Banco:** `url_oficial`; `data_conferencia_fonte` NOT NULL. **Código:** ficha devolve os dois; o leitor os exibe; a citação inclui o endereço | `models.py`; `routers/publicacoes.py::ficha`; `services/citacao.py` | `test_publicacoes.py::test_ficha_lista_edicoes_e_atual`, `test_citacao_usa_pagina_impressa` |
 | **RN-N04** Data no site e data da obra são distintas | **Banco:** colunas separadas `data_site` (date) e `data_obra` (text, aceita só o ano). **Código:** a citação prefere `data_obra` | `models.py`; `services/citacao.py` | `test_publicacoes.py` (citação) |
 | **RN-N05** Registro de consulta tem finalidade e prazo de guarda | **Banco:** `finalidade` e `prazo_guarda` NOT NULL com defaults (90 dias). **Código:** anonimização diária e manual | `0001_inicial.py`; `services/lgpd.py`; `jobs.py`; `routers/privacidade.py` | `test_lgpd.py::test_anonimiza_so_vencidos`, `test_busca.py::test_busca_registra_consulta` |
@@ -83,6 +83,6 @@ O relatório do professor aponta quatro lugares onde as necessidades "não fecha
 |---|---|
 | Valor de 2 s para a busca (RNF-N01) | Meta interna mais dura: p95 abaixo de 300 ms; medido 126 ms |
 | Lista de eixos | Semente em `dados/eixos.yaml` (10 eixos, redigidos a partir da planilha do repositório de referência); o curador pode criar e renomear |
-| Regra de lei vale para decreto, portaria, resolução (RF-N12) | O modelo comporta (`lei.tipo_norma`); só a Lei 10.216 está prevista, e ainda não foi trazida (servidor sem acesso ao Planalto) |
+| Regra de lei vale para decreto, portaria, resolução (RF-N12) | O modelo comporta (`lei.tipo_norma`); só a Lei 10.216 foi trazida (publicação 42, 3 páginas) |
 | O que fazer com lei que deixa de vigorar (RN-N06) | A situação "revogada" é registrada e exibida; nenhuma ação automática sobre o texto |
 | Prazo de guarda e quem enxerga (RN-N05) | 90 dias; bruto só o encarregado; gestora só agregados |

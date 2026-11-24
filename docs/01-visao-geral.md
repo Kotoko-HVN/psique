@@ -28,7 +28,7 @@ Os cinco perfis do relatório são hipóteses de projeto, não pessoas reais. O 
 - Busca texto completo em português (ignora acentos e plurais), com frase entre aspas, exclusão com `-` e `or`, e devolve publicação, versão, página do PDF, página impressa e trecho destacado.
 - Liga edições da mesma obra e marca a mais recente; a busca padrão olha só a vigente da edição atual.
 - Classifica publicações por eixo temático, registrando se a classificação veio de IA (sugerida) ou de curador (confirmada).
-- Registra as leis citadas em cada página, inclusive as que ainda não estão no acervo, e tem o comando `trazer-lei` para incluir a Lei nº 10.216 do Planalto como documento (em 24/11 ainda não executado com sucesso: o servidor não alcançou planalto.gov.br).
+- Registra as leis citadas em cada página, inclusive as que ainda não estão no acervo, e tem o comando `trazer-lei` e a Lei nº 10.216/2001 já foi trazida do Planalto como publicação própria (id 42, 3 páginas; o Planalto exige um User-Agent de navegador).
 - Registra consultas com finalidade e prazo de guarda, anonimiza após 90 dias e só mostra à gestora números agregados com k-anonimato.
 
 ## O que o portal não faz (de propósito)
@@ -36,7 +36,7 @@ Os cinco perfis do relatório são hipóteses de projeto, não pessoas reais. O 
 - Não aceita texto livre de anotação nem guarda dado de pessoa atendida (RNF-N03).
 - Não tem chat nem busca semântica por IA; a IA só **sugere** eixos, e o curador decide.
 - Não recebe upload de PDF pela web: a ingestão é por comando no servidor.
-- Não traz as 182 leis distintas detectadas nas citações; só a Lei 10.216 está prevista como documento, e as outras ficam na fila de leis pendentes.
+- Não traz as 182 leis distintas detectadas nas citações; só a Lei 10.216 foi trazida como documento, e as outras ficam na fila de leis pendentes.
 
 ## Números reais (medidos no servidor)
 

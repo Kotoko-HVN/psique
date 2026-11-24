@@ -79,7 +79,7 @@ No PC: `bash scripts/deploy.sh` (sincroniza por `tar` + `ssh`, reconstrói, sobe
 | Limite de login | 10 falhas em 5 min por IP real devolvem 429; só falhas contam | `routers/auth.py` |
 | Autorização | `require_perfil(...)` em cada rota sensível; listas só do dono (404 para outro) | `app/deps.py`, routers |
 | Banco | Papel `psique_app` sem DDL, sem DELETE no acervo, sem UPDATE em versões e páginas; trigger contra DELETE de versão | `0001_inicial.py` |
-| Arquivos | O PDF é servido por id de versão; o caminho vem do banco e só o nome do arquivo é usado, sob `/pdfs` montado somente leitura | `routers/publicacoes.py` |
+| Arquivos | O PDF é servido por id de versão; o caminho vem do banco e só o nome do arquivo é usado, sob `/versoes` (arquivos imutáveis por hash) montado somente leitura | `routers/publicacoes.py` |
 | XSS na busca | O trecho é escapado no servidor e só `<mark>` é liberado | `services/busca.py` |
 | Container | A API roda como usuário não-root (uid 10001); imagens com versão fixa | `api/Dockerfile`, compose |
 | LGPD | Prazo de 90 dias, anonimização, k-anonimato, log de acesso ao bruto, sem texto livre | [05-regras-e-decisoes.md](05-regras-e-decisoes.md) |
@@ -95,9 +95,7 @@ No PC: `bash scripts/deploy.sh` (sincroniza por `tar` + `ssh`, reconstrói, sobe
 - **O owner do banco é o superusuário do cluster** (padrão da imagem do Postgres). Ele só é usado por `migrate`, `cli` e `backup`, nunca pela API.
 - **Filtro do nome da lista é mitigação**, não garantia contra dado de pessoa atendida.
 - **Qualquer usuário logado lê qualquer PDF** do acervo (são publicações públicas do CFP).
-- **Cópia do PDF antigo** é sobrescrita se um PDF novo usar o mesmo nome (veja [00-COMO-USAR.md](00-COMO-USAR.md)).
-- **DELETE em `publicacao_categoria` não concedido a `psique_app`:** a edição de categorias pela Curadoria falha até haver migração de GRANT (veja [04-modelo-de-dados.md](04-modelo-de-dados.md)).
 - **Ollama sem autenticação** no host, acessível a partir dos containers por `host.docker.internal`; só o `cli` o usa na prática.
-- **`trazer-lei` depende de planalto.gov.br:** quando foi testado, o servidor não alcançou o site (timeout); o comando só foi validado com HTML injetado nos testes. Se falhar, confira a saída de rede do servidor.
+- **`trazer-lei` depende de planalto.gov.br**, que exige User-Agent de navegador; só a Lei 10.216 foi trazida.
 - **IA lenta:** `sugerir-eixos` leva cerca de 2 a 3 minutos por publicação em CPU.
-- **Servidor compartilhado** (7,6 GB de RAM com outros aplicativos): a ingestão usa até 4 processos.
+- **Servidor compartilhado** (7,6 GB de RAM com outros aplicativos): cada serviço tem `cpus`/`mem_limit`, a ingestão usa até 4 processos e o `ops/vigia.sh` pausa jobs pesados sob carga alta (veja [00-COMO-USAR.md](00-COMO-USAR.md)).

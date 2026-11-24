@@ -17,7 +17,7 @@ flowchart LR
     B[backup<br/>pg_dump diário] --> D
 ```
 
-Serviços do `docker-compose.yml`: `db`, `migrate` (executa uma vez e sai), `api`, `web`, `tunnel`, `backup` e `cli` (perfil `cli`, só roda sob demanda). Só o `web` publica porta, e apenas em `127.0.0.1:8098`; o acesso público entra pelo túnel Cloudflare, sem abrir porta no roteador. O `api` escuta na porta interna **8010**, porque a 8000 é bloqueada entre containers pelo firewall do servidor.
+Serviços do `docker-compose.yml`: `db`, `migrate` (executa uma vez e sai), `api`, `web`, `tunnel`, `backup` e `cli` (perfil `cli`, só roda sob demanda). Só o `web` publica porta, e apenas em `127.0.0.1:8098`; o acesso público entra pelo túnel Cloudflare, sem abrir porta no roteador. O `api` escuta na porta interna **8010**, porque a 8000 é bloqueada entre containers pelo firewall do servidor. Cada serviço tem limites `cpus` e `mem_limit` no compose; a IA (Ollama) usa 2 threads e `keep_alive` de 30 s; o `ops/vigia.sh` (crontab do usuário) pausa jobs `psique-cli-run-*` sob carga alta. Os PDFs ficam em `dados/versoes/<sha256>.pdf` (volume `/versoes`: o `cli` grava, a `api` só lê).
 
 ## Fluxo de uma busca
 
@@ -65,7 +65,7 @@ O colega publicou `joaocostodio/acervo-psico-app`. O Psique **não é fork**: fo
 |---|---|---|
 | Execução | Aplicação rodada direto no host | Tudo em Docker Compose, com healthchecks e `restart` |
 | Credencial do banco | Superusuário no `.env` usado pela aplicação | `psique_owner` só em `migrate` e `cli`; a API usa `psique_app` sem DDL, sem DELETE no acervo e sem UPDATE em versões e páginas |
-| Testes | Sem suíte automatizada | 75 testes pytest (última execução registrada) contra Postgres real, incluindo permissões por perfil e papéis do banco |
+| Testes | Sem suíte automatizada | 87 testes pytest (última execução) contra Postgres real, incluindo permissões por perfil e papéis do banco |
 | CSP | Scripts inline | `script-src 'self' 'wasm-unsafe-eval'`, sem script inline (o bundle do Vite é externo) |
 | Fontes | Google Fonts (vaza visitante para o Google) | Inter e JetBrains Mono self-hosted |
 | Limite de tentativas de login | Por endereço visto pela aplicação | Por IP real do visitante (`CF-Connecting-IP`, aceito só da rede do túnel) |
