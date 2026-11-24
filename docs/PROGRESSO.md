@@ -7,9 +7,9 @@ Plano: `docs/superpowers/plans/2026-11-24-psique.md` · Design: `docs/superpower
 
 | Tarefa | Situação |
 |---|---|
-| 1 Esqueleto, repositório, retomada | em andamento |
-| 2 Modelo de dados + migração | pendente |
-| 3 Ingestão | pendente |
+| 1 Esqueleto, repositório, retomada | feito |
+| 2 Modelo de dados + migração | feito (6 testes) |
+| 3 Ingestão | em andamento |
 | 4 Autenticação | pendente |
 | 5 Busca | pendente |
 | 6 Publicações/leitor | pendente |
@@ -22,7 +22,7 @@ Plano: `docs/superpowers/plans/2026-11-24-psique.md` · Design: `docs/superpower
 
 ## Próximo passo
 
-Task 1.
+Task 3 (ingestão). Testes: `docker compose run --rm cli python -m pytest -q` no servidor.
 
 ## Como verificar
 
