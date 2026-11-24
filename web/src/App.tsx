@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Protegida, useAuth } from './auth'
 import { Layout } from './components/Layout'
@@ -6,21 +7,23 @@ import { Spinner } from './components/Spinner'
 import { Entrar } from './pages/Entrar'
 import { Cadastro } from './pages/Cadastro'
 import { Busca } from './pages/Busca'
-import { Leitor } from './pages/Leitor'
+import { Acervo } from './pages/Acervo'
+import { Ficha } from './pages/Ficha'
+import { Listas } from './pages/Listas'
+import { Conta } from './pages/Conta'
 import { EmConstrucao } from './pages/EmConstrucao'
 import { perfisDa } from './navegacao'
 
 // Placeholders: Tasks 11–13 trocam pelo componente real, mantendo rota e guarda.
 const telas: { rota: string; titulo: string; texto: string; guarda?: string }[] = [
-  { rota: '/acervo', titulo: 'Acervo', texto: 'Lista das 41 publicações, com versões, eixos e leis citadas.' },
-  { rota: '/acervo/:id', titulo: 'Publicação', texto: 'Ficha da publicação: versões, edições e leis citadas.', guarda: '/acervo' },
-  { rota: '/listas', titulo: 'Minhas listas', texto: 'Trechos que você guardou para citar, organizados em listas.' },
   { rota: '/curadoria', titulo: 'Curadoria', texto: 'Fila de sugestões da IA, eixos temáticos e leis pendentes.' },
   { rota: '/painel', titulo: 'Painel de uso', texto: 'Buscas por dia, termos mais procurados e uso por perfil e município.' },
   { rota: '/privacidade', titulo: 'Privacidade', texto: 'Consultas brutas, anonimização dos registros vencidos e log de acessos.' },
   { rota: '/admin', titulo: 'Admin', texto: 'Usuários, perfis e desativação de contas.' },
-  { rota: '/conta', titulo: 'Conta', texto: 'Seus dados e o histórico das suas buscas, com opção de apagar.' },
 ]
+
+// pdf.js só é baixado ao abrir o leitor
+const Leitor = lazy(() => import('./pages/Leitor').then((m) => ({ default: m.Leitor })))
 
 function Inicio() {
   const { usuario, carregando } = useAuth()
@@ -36,7 +39,11 @@ export function App() {
       <Route path="/cadastro" element={<Cadastro />} />
       <Route element={<Protegida><Layout /></Protegida>}>
         <Route path="/busca" element={<Protegida perfis={perfisDa('/busca')}><Busca /></Protegida>} />
-        <Route path="/ler/:versaoId/:pagina" element={<Protegida perfis={perfisDa('/busca')}><Leitor /></Protegida>} />
+        <Route path="/ler/:versaoId/:pagina" element={<Protegida perfis={perfisDa('/busca')}><Suspense fallback={<div className="carregando-tela"><Spinner grande rotulo="Abrindo o leitor" /></div>}><Leitor /></Suspense></Protegida>} />
+        <Route path="/acervo" element={<Protegida><Acervo /></Protegida>} />
+        <Route path="/acervo/:id" element={<Protegida><Ficha /></Protegida>} />
+        <Route path="/listas" element={<Protegida perfis={perfisDa('/listas')}><Listas /></Protegida>} />
+        <Route path="/conta" element={<Protegida><Conta /></Protegida>} />
         {telas.map(({ rota, titulo, texto, guarda }) => (
           <Route
             key={rota}
