@@ -63,8 +63,10 @@ class PublicacaoCategoria(Base):
 
 class VersaoArquivo(Base):
     __tablename__ = "versao_arquivo"
+    __table_args__ = (UniqueConstraint("publicacao_id", "numero"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     publicacao_id: Mapped[int] = _fk("publicacao.id")
+    numero: Mapped[int] = mapped_column(Integer)
     hash_sha256: Mapped[str] = mapped_column(String(64), unique=True)
     caminho: Mapped[str] = mapped_column(Text)
     tamanho_bytes: Mapped[int] = mapped_column(BigInteger)
@@ -128,7 +130,7 @@ class Lei(Base):
     __table_args__ = (UniqueConstraint("tipo_norma", "numero", "ano"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     numero: Mapped[int] = mapped_column(Integer)
-    ano: Mapped[int] = mapped_column(Integer)
+    ano: Mapped[int | None] = mapped_column(Integer)
     tipo_norma: Mapped[str] = mapped_column(Text, default="Lei", server_default="Lei")
     ementa: Mapped[str | None] = mapped_column(Text)
     situacao_vigencia: Mapped[str | None] = mapped_column(Text)

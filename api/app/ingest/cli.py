@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 import yaml
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, func, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -94,7 +94,8 @@ def _gravar(db: Session, pub: m.Publicacao, caminho: Path, hash_: str, textos: l
     if antiga:
         antiga.vigente = False  # trigger propaga às páginas
         db.flush()
-    v = m.VersaoArquivo(publicacao_id=pub.id, hash_sha256=hash_, caminho=caminho.name,
+    maior = db.query(func.max(m.VersaoArquivo.numero)).filter_by(publicacao_id=pub.id).scalar()
+    v = m.VersaoArquivo(publicacao_id=pub.id, numero=(maior or 0) + 1, hash_sha256=hash_, caminho=caminho.name,
                         tamanho_bytes=caminho.stat().st_size, vigente=True)
     db.add(v)
     db.flush()
@@ -108,14 +109,14 @@ def _gravar(db: Session, pub: m.Publicacao, caminho: Path, hash_: str, textos: l
                           {"v": v.id}).all())
     citacoes = [(i, n) for i, t in enumerate(textos, 1) for n in leis.citacoes(t)]
     if citacoes:
-        # ano 0 = ainda não conferido; `trazer-lei` (Task 8) preenche
+        # ano nulo = ainda não conferido; `trazer-lei` (Task 8) preenche
         numeros = sorted({n for _, n in citacoes})
         lei_id = dict(db.execute(text("SELECT numero, min(id) FROM lei WHERE tipo_norma = 'Lei' "
                                       "AND numero = ANY(:ns) GROUP BY numero"), {"ns": numeros}).all())
         for n in numeros:
             if n not in lei_id:
                 lei_id[n] = db.execute(insert(m.Lei).returning(m.Lei.id), {
-                    "numero": n, "ano": 0, "situacao_vigencia": "não conferida"}).scalar_one()
+                    "numero": n, "ano": None, "situacao_vigencia": "não conferida"}).scalar_one()
         db.execute(insert(m.CitacaoLei).on_conflict_do_nothing(),
                    [{"lei_id": lei_id[n], "pagina_id": ids[i]} for i, n in citacoes])
     return antiga is not None
@@ -125,7 +126,7 @@ def ingerir(db: Session, pasta: Path, catalogo: list[EntradaCatalogo],
             processos: int = 4) -> dict:
     t0 = time.time()
     por_arquivo = {e.arquivo: e for e in catalogo}
-    res = {"novos": 0, "versoes": 0, "pulados": 0, "sem_catalogo": [], "conferir": []}
+    res = {"novos": 0, "versoes": 0, "pulados": 0, "sem_catalogo": [], "conferir": [], "falhas": []}
     pendentes = []  # (entrada, caminho, hash)
     for caminho in sorted(pasta.glob("*.pdf")):
         e = por_arquivo.get(caminho.name)
@@ -139,15 +140,21 @@ def ingerir(db: Session, pasta: Path, catalogo: list[EntradaCatalogo],
             pendentes.append((e, caminho, h))
     if processos > 1 and len(pendentes) > 1:
         with ProcessPoolExecutor(processos) as ex:
-            textos = list(ex.map(extrair.paginas, [c for _, c, _ in pendentes]))
+            futuros = [ex.submit(extrair.paginas, c) for _, c, _ in pendentes]
     else:
-        textos = [extrair.paginas(c) for _, c, _ in pendentes]
-    for (e, caminho, h), pgs in zip(pendentes, textos):
-        nova_versao = _gravar(db, _publicacao(db, e, catalogo), caminho, h, pgs)
+        futuros = None
+    for i, (e, caminho, h) in enumerate(pendentes):
+        try:
+            pgs = futuros[i].result() if futuros else extrair.paginas(caminho)
+            nova_versao = _gravar(db, _publicacao(db, e, catalogo), caminho, h, pgs)
+            db.commit()
+        except Exception as exc:  # um PDF ruim não derruba o lote
+            db.rollback()
+            res["falhas"].append(f"{caminho.name}: {type(exc).__name__}: {exc}")
+            continue
         res["versoes" if nova_versao else "novos"] += 1
         if e.conferir:
             res["conferir"].append(e.arquivo)
-        db.commit()
     res["tempo"] = time.time() - t0
     return res
 
@@ -170,8 +177,13 @@ def main() -> None:
                   f"{r['tempo']:.1f}s")
             if r["sem_catalogo"]:
                 print("sem entrada no catálogo:", ", ".join(r["sem_catalogo"]))
+            if r["falhas"]:
+                print(f"FALHAS ({len(r['falhas'])}):")
+                print(*r["falhas"], sep="\n")
             if r["conferir"]:
                 print(f"conferir=true ({len(r['conferir'])}):", ", ".join(r["conferir"]))
+            if r["falhas"]:
+                raise SystemExit(1)
 
 
 if __name__ == "__main__":

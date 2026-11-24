@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -36,7 +37,8 @@ def test_ingest_idempotente_e_paginas(db, tmp_path):
     pgs = db.query(m.Pagina).order_by(m.Pagina.numero_pdf).all()
     assert [p.texto == "" for p in pgs] == [False, True, False]  # página em branco ok
     assert db.query(m.CitacaoLei).count() == 2
-    assert db.query(m.Lei).filter_by(numero=10216).one().situacao_vigencia == "não conferida"
+    lei = db.query(m.Lei).filter_by(numero=10216).one()
+    assert (lei.situacao_vigencia, lei.ano) == ("não conferida", None)
 
 
 def test_ingest_nova_versao(db, tmp_path):
@@ -46,6 +48,17 @@ def test_ingest_nova_versao(db, tmp_path):
     assert _rodar(db, tmp_path)["versoes"] == 1
     vs = db.query(m.VersaoArquivo).order_by(m.VersaoArquivo.id).all()
     assert [v.vigente for v in vs] == [False, True]
+    assert [v.numero for v in vs] == [1, 2]
     assert db.query(m.Pagina).filter_by(versao_id=vs[0].id).count() == 3  # antiga consultável
     assert db.query(m.Pagina).filter_by(vigente=True).count() == 1
     assert db.query(m.Publicacao).count() == 1
+
+
+def test_ingest_falha_isolada(db, tmp_path):
+    gerar_pdf(tmp_path / "mini.pdf")
+    (tmp_path / "ruim.pdf").write_bytes(b"isto nao e um pdf")
+    ruim = replace(ENTRADA, arquivo="ruim.pdf", titulo="Ruim")
+    r = ingerir(db, tmp_path, [ENTRADA, ruim], processos=1)
+    assert r["novos"] == 1 and len(r["falhas"]) == 1 and "ruim.pdf" in r["falhas"][0]
+    assert db.query(m.Publicacao).filter_by(arquivo_origem="mini.pdf").count() == 1
+    assert db.query(m.Publicacao).filter_by(arquivo_origem="ruim.pdf").count() == 0

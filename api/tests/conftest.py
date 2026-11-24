@@ -6,7 +6,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, func, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -98,6 +98,8 @@ class Fabrica:
         kw.setdefault("hash_sha256", hashlib.sha256(str(i).encode()).hexdigest())
         kw.setdefault("caminho", f"v{i}.pdf")
         kw.setdefault("tamanho_bytes", 1000)
+        kw.setdefault("numero", (self.db.query(func.max(m.VersaoArquivo.numero))
+                                 .filter_by(publicacao_id=publicacao.id).scalar() or 0) + 1)
         v = m.VersaoArquivo(publicacao_id=publicacao.id, vigente=vigente, **kw)
         self.db.add(v)
         self.db.flush()
