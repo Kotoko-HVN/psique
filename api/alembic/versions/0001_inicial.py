@@ -116,6 +116,7 @@ INSERT INTO etiqueta (nome) VALUES ('citar'),('rever'),('importante'),('dúvida'
 
 GRANT USAGE ON SCHEMA public TO psique_app;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO psique_app;
+REVOKE UPDATE ON versao_arquivo, pagina, log_acesso_dados FROM psique_app;
 GRANT DELETE ON lista_leitura, trecho_salvo, registro_consulta TO psique_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO psique_app;
 """

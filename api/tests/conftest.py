@@ -76,6 +76,12 @@ class Fabrica:
             self.db.flush()
         return obj
 
+    def obra(self, titulo="Obra"):
+        o = m.Obra(titulo=titulo)
+        self.db.add(o)
+        self.db.flush()
+        return o
+
     def publicacao(self, titulo=None, **kw):
         i = next(_n)
         kw.setdefault("tipo_id", self._obter(m.TipoDocumento, nome="referência técnica").id)

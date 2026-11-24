@@ -1,4 +1,5 @@
 import pytest
+from app.models import recalcular_edicao_atual
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -35,7 +36,17 @@ def test_vigente_propaga_para_paginas(db, fabrica):
 def test_app_role_sem_delete_em_publicacao(engine, url_app):
     eng = create_engine(url_app)
     try:
-        with eng.connect() as c, pytest.raises(DBAPIError, match="permission denied"):
+        with eng.connect() as c, pytest.raises(DBAPIError) as e:
             c.execute(text("DELETE FROM publicacao"))
+        assert e.value.orig.sqlstate == "42501"  # insufficient_privilege
     finally:
         eng.dispose()
+
+
+def test_recalcular_edicao_atual_so_a_maior(db, fabrica):
+    obra = fabrica.obra()
+    a = fabrica.publicacao(obra_id=obra.id, edicao=1)
+    b = fabrica.publicacao(obra_id=obra.id, edicao=2)
+    recalcular_edicao_atual(db, obra.id)
+    db.refresh(a), db.refresh(b)
+    assert (a.edicao_atual, b.edicao_atual) == (False, True)
