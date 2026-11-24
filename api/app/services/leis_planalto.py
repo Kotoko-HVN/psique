@@ -12,6 +12,8 @@ from app import models as m
 # só as leis com URL conhecida; ampliar a tabela quando houver outras
 URLS = {10216: ("https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10216.htm", 2001)}
 BLOCO = 3000
+# o Planalto derruba clientes sem User-Agent de navegador
+UA = {"User-Agent": "Mozilla/5.0 (compatible; Psique/1.0; +https://psique.kerlonr.com.br)"}
 
 
 class _Texto(HTMLParser):
@@ -66,7 +68,7 @@ def trazer(db: Session, numero: int, conteudo: bytes | None = None) -> m.Publica
         raise ValueError(f"Sem URL cadastrada para a Lei {numero}.")
     url, ano = URLS[numero]
     if conteudo is None:
-        r = httpx.get(url, timeout=60, follow_redirects=True)
+        r = httpx.get(url, timeout=30, follow_redirects=True, headers=UA)
         r.raise_for_status()
         conteudo = r.content
     texto = html_para_texto(_decodificar(conteudo))
