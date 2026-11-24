@@ -5,13 +5,13 @@ import { Empty } from './components/Empty'
 import { Spinner } from './components/Spinner'
 import { Entrar } from './pages/Entrar'
 import { Cadastro } from './pages/Cadastro'
+import { Busca } from './pages/Busca'
+import { Leitor } from './pages/Leitor'
 import { EmConstrucao } from './pages/EmConstrucao'
 import { perfisDa } from './navegacao'
 
 // Placeholders: Tasks 11–13 trocam pelo componente real, mantendo rota e guarda.
 const telas: { rota: string; titulo: string; texto: string; guarda?: string }[] = [
-  { rota: '/busca', titulo: 'Busca', texto: 'Aqui você vai buscar uma frase e chegar à página exata da Referência Técnica.' },
-  { rota: '/ler/:versaoId/:pagina', titulo: 'Leitura', texto: 'O leitor de PDF abre na página do trecho, com a frase destacada.', guarda: '/busca' },
   { rota: '/acervo', titulo: 'Acervo', texto: 'Lista das 41 publicações, com versões, eixos e leis citadas.' },
   { rota: '/acervo/:id', titulo: 'Publicação', texto: 'Ficha da publicação: versões, edições e leis citadas.', guarda: '/acervo' },
   { rota: '/listas', titulo: 'Minhas listas', texto: 'Trechos que você guardou para citar, organizados em listas.' },
@@ -35,6 +35,8 @@ export function App() {
       <Route path="/entrar" element={<Entrar />} />
       <Route path="/cadastro" element={<Cadastro />} />
       <Route element={<Protegida><Layout /></Protegida>}>
+        <Route path="/busca" element={<Protegida perfis={perfisDa('/busca')}><Busca /></Protegida>} />
+        <Route path="/ler/:versaoId/:pagina" element={<Protegida perfis={perfisDa('/busca')}><Leitor /></Protegida>} />
         {telas.map(({ rota, titulo, texto, guarda }) => (
           <Route
             key={rota}

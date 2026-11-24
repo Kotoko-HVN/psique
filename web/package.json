@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "copiar-pdfjs": "node scripts/copiar-pdfjs.mjs",
+    "predev": "npm run copiar-pdfjs",
+    "prebuild": "npm run copiar-pdfjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
