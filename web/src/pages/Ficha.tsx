@@ -41,7 +41,7 @@ export function Ficha() {
         <dl className="ficha__dl">
           <dt>Tipo</dt><dd>{f.tipo?.nome ?? '—'}</dd>
           <dt>Fonte</dt><dd>{f.fonte?.nome ?? '—'}</dd>
-          <dt>Data da obra</dt><dd className="mono">{data(f.data_obra)}</dd>
+          <dt>Data da obra</dt><dd className="mono">{f.data_obra || '—'}</dd>
           <dt>Data no site</dt><dd className="mono">{data(f.data_site)}</dd>
           <dt>Conferido em</dt><dd className="mono">{data(f.data_conferencia_fonte)}</dd>
         </dl>
@@ -66,7 +66,7 @@ export function Ficha() {
           <ol className="linha-tempo">
             {f.edicoes.map((e) => (
               <li key={e.publicacao_id} aria-current={e.publicacao_id === f.id ? 'true' : undefined}>
-                <span className="mono">{e.data_obra ? new Date(e.data_obra).getUTCFullYear() : '—'}</span>
+                <span className="mono">{e.data_obra || '—'}</span>
                 <Link to={`/acervo/${e.publicacao_id}`}>{e.edicao ? `${e.edicao}ª edição` : e.titulo}</Link>
                 {e.atual && <Badge variante="vigente">Atual</Badge>}
               </li>
