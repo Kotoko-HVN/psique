@@ -6,6 +6,7 @@ from fpdf import FPDF
 
 from app import models as m
 from app.ingest.catalogo import EntradaCatalogo
+from app.ingest import cli
 from app.ingest.cli import ingerir
 
 ENTRADA = EntradaCatalogo(
@@ -22,6 +23,11 @@ def gerar_pdf(caminho, paginas=("Conforme a Lei 10.216/2001, a atenção.", "", 
         if t:
             pdf.multi_cell(0, 10, t)
     pdf.output(str(caminho))
+
+
+@pytest.fixture(autouse=True)
+def _armazem(tmp_path_factory, monkeypatch):
+    monkeypatch.setattr(cli, "VERSOES", tmp_path_factory.mktemp("versoes"))
 
 
 def _rodar(db, pasta):
@@ -62,3 +68,30 @@ def test_ingest_falha_isolada(db, tmp_path):
     assert r["novos"] == 1 and len(r["falhas"]) == 1 and "ruim.pdf" in r["falhas"][0]
     assert db.query(m.Publicacao).filter_by(arquivo_origem="mini.pdf").count() == 1
     assert db.query(m.Publicacao).filter_by(arquivo_origem="ruim.pdf").count() == 0
+
+
+def test_mesmo_nome_cada_versao_serve_seus_bytes(db, tmp_path, client, fabrica, monkeypatch):
+    from app.routers import publicacoes
+    from tests.conftest import login
+    monkeypatch.setattr(publicacoes, "VERSOES", cli.VERSOES)
+    gerar_pdf(tmp_path / "mini.pdf", ("Primeira",))
+    primeiro = (tmp_path / "mini.pdf").read_bytes()
+    _rodar(db, tmp_path)
+    gerar_pdf(tmp_path / "mini.pdf", ("Segunda",))
+    segundo = (tmp_path / "mini.pdf").read_bytes()
+    _rodar(db, tmp_path)
+    v1, v2 = db.query(m.VersaoArquivo).order_by(m.VersaoArquivo.id).all()
+    login(client, fabrica.usuario())
+    assert client.get(f"/api/versoes/{v1.id}/pdf").content == primeiro
+    assert client.get(f"/api/versoes/{v2.id}/pdf").content == segundo
+
+
+def test_migrar_arquivos_idempotente(db, tmp_path):
+    gerar_pdf(tmp_path / "mini.pdf")
+    _rodar(db, tmp_path)
+    v = db.query(m.VersaoArquivo).one()
+    v.caminho = "mini.pdf"  # estado legado
+    db.flush()
+    assert cli.migrar_arquivos(db, tmp_path)["migrados"] == 1
+    assert cli.migrar_arquivos(db, tmp_path) == {"migrados": 0, "ja_ok": 1, "falhas": []}
+    assert v.caminho == f"{v.hash_sha256}.pdf" and (cli.VERSOES / v.caminho).is_file()

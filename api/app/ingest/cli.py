@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import os
+import shutil
 import time
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date
@@ -19,6 +20,8 @@ from app.ingest import extrair, leis, paginacao
 from app.ingest.catalogo import EntradaCatalogo, carregar
 
 DADOS = Path(os.environ.get("DADOS_DIR", "/dados"))
+PDFS = Path(os.environ.get("PDFS_DIR", "/pdfs"))
+VERSOES = Path(os.environ.get("VERSOES_DIR", "/versoes"))  # cópia imutável por hash (RN-N02)
 NOMES_TIPO = {"referencia_tecnica": "referência técnica", "gestores": "documento para gestores",
               "seminario": "seminário"}
 
@@ -88,6 +91,32 @@ def _publicacao(db: Session, e: EntradaCatalogo, catalogo: list[EntradaCatalogo]
     return pub
 
 
+def guardar(origem: Path, hash_: str) -> None:
+    """Copia o PDF para `<sha256>.pdf`; mesmo nome de arquivo com conteúdo novo não sobrescreve."""
+    VERSOES.mkdir(parents=True, exist_ok=True)
+    destino = VERSOES / f"{hash_}.pdf"
+    if not destino.exists():
+        shutil.copy2(origem, destino)
+
+
+def migrar_arquivos(db: Session, pasta: Path = PDFS) -> dict:
+    """Move versões antigas (caminho = nome do PDF) para o armazém por hash. Idempotente."""
+    res = {"migrados": 0, "ja_ok": 0, "falhas": []}
+    for v in db.query(m.VersaoArquivo).order_by(m.VersaoArquivo.id):
+        if v.caminho.startswith("http") or v.caminho == f"{v.hash_sha256}.pdf":  # lei do Planalto: sem PDF
+            res["ja_ok"] += 1
+            continue
+        origem = pasta / Path(v.caminho).name
+        if not origem.is_file() or hashlib.sha256(origem.read_bytes()).hexdigest() != v.hash_sha256:
+            res["falhas"].append(f"versão {v.id}: {v.caminho} ausente ou com conteúdo diferente")
+            continue
+        guardar(origem, v.hash_sha256)
+        v.caminho = f"{v.hash_sha256}.pdf"
+        res["migrados"] += 1
+    db.commit()
+    return res
+
+
 def _gravar(db: Session, pub: m.Publicacao, caminho: Path, hash_: str, textos: list[str]) -> bool:
     """Grava uma versão nova; devolve True se substituiu uma versão vigente anterior."""
     antiga = db.query(m.VersaoArquivo).filter_by(publicacao_id=pub.id, vigente=True).first()
@@ -95,7 +124,8 @@ def _gravar(db: Session, pub: m.Publicacao, caminho: Path, hash_: str, textos: l
         antiga.vigente = False  # trigger propaga às páginas
         db.flush()
     maior = db.query(func.max(m.VersaoArquivo.numero)).filter_by(publicacao_id=pub.id).scalar()
-    v = m.VersaoArquivo(publicacao_id=pub.id, numero=(maior or 0) + 1, hash_sha256=hash_, caminho=caminho.name,
+    guardar(caminho, hash_)
+    v = m.VersaoArquivo(publicacao_id=pub.id, numero=(maior or 0) + 1, hash_sha256=hash_, caminho=f"{hash_}.pdf",
                         tamanho_bytes=caminho.stat().st_size, vigente=True)
     db.add(v)
     db.flush()
@@ -199,6 +229,7 @@ def main() -> None:
     p = sub.add_parser("ingest")
     p.add_argument("pasta", type=Path)
     p.add_argument("--processos", type=int, default=4)
+    sub.add_parser("migrar-arquivos")
     sub.add_parser("sugerir-eixos")
     pl = sub.add_parser("trazer-lei")
     pl.add_argument("numero", type=int)
@@ -207,6 +238,8 @@ def main() -> None:
         if a.cmd == "seed":
             seed(db)
             print("seed ok")
+        elif a.cmd == "migrar-arquivos":
+            print(migrar_arquivos(db))
         elif a.cmd == "sugerir-eixos":
             print(sugerir_eixos(db))
         elif a.cmd == "trazer-lei":

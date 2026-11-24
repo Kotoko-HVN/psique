@@ -12,7 +12,7 @@ from app.deps import usuario_atual
 from app.services import citacao
 
 router = APIRouter(prefix="/api", dependencies=[Depends(usuario_atual)])
-PDFS = Path(os.environ.get("PDFS_DIR", "/pdfs"))
+VERSOES = Path(os.environ.get("VERSOES_DIR", "/versoes"))  # `<sha256>.pdf`, imutável
 
 
 def _nome(o) -> dict | None:
@@ -100,7 +100,7 @@ def ficha(pid: int, db: Session = Depends(get_db)):
 @router.get("/versoes/{vid}/pdf")
 def pdf(vid: int, db: Session = Depends(get_db)):
     v = db.get(m.VersaoArquivo, vid)
-    arquivo = PDFS / Path(v.caminho).name if v else None  # só o nome: nunca sai da pasta
+    arquivo = VERSOES / Path(v.caminho).name if v else None  # só o nome: nunca sai da pasta
     if not arquivo or not arquivo.is_file():
         raise HTTPException(404, "Arquivo não encontrado.")
     return FileResponse(arquivo, filename=arquivo.name, media_type="application/pdf", content_disposition_type="inline",

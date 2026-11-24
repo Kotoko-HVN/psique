@@ -19,7 +19,7 @@ def test_pdf_sem_login_401(client):
 
 
 def test_pdf_versao_antiga_acessivel(logado, fabrica, tmp_path, monkeypatch):
-    monkeypatch.setattr(publicacoes, "PDFS", tmp_path)
+    monkeypatch.setattr(publicacoes, "VERSOES", tmp_path)
     (tmp_path / "velho.pdf").write_bytes(b"%PDF-1.4 velho")
     pub = fabrica.publicacao()
     antiga = fabrica.versao(pub, vigente=False, caminho="velho.pdf")
