@@ -16,7 +16,7 @@ def _prompt(titulo: str, amostra: str, eixos: list[dict]) -> str:
 
 
 def sugerir(titulo: str, amostra_texto: str, eixos: list[dict]) -> list[int]:
-    r = httpx.post(f"{settings.ollama_url}/api/generate", timeout=120, json={
+    r = httpx.post(f"{settings.ollama_url}/api/generate", timeout=300, json={
         "model": settings.ollama_modelo, "prompt": _prompt(titulo, amostra_texto, eixos),
         "stream": False, "format": "json", "options": {"temperature": 0}})
     r.raise_for_status()

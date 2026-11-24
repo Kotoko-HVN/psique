@@ -59,7 +59,13 @@ def alterar_eixo(eid: int, d: EixoIn, db: Session = Depends(get_db), _=Depends(c
     if not e:
         raise HTTPException(404, "Eixo não encontrado.")
     if d.nome is not None:
-        e.nome = d.nome.strip()
+        nome = d.nome.strip()
+        if not nome:
+            raise HTTPException(422, "Nome obrigatório.")
+        if db.query(m.EixoTematico).filter(m.EixoTematico.nome == nome,
+                                           m.EixoTematico.id != eid).first():
+            raise HTTPException(409, "Eixo já existe.")
+        e.nome = nome
     if d.descricao is not None:
         e.descricao = d.descricao
     db.commit()
@@ -97,6 +103,8 @@ def _revisar(cid: int, situacao: str, db: Session, u: m.Usuario) -> dict:
     c = db.get(m.ClassificacaoEixo, cid)
     if not c:
         raise HTTPException(404, "Sugestão não encontrada.")
+    if c.situacao != "sugerida":
+        raise HTTPException(409, "Só sugestões pendentes podem ser revisadas.")
     c.situacao, c.revisado_por, c.revisado_em = situacao, u.id, datetime.now(timezone.utc)
     db.commit()
     return {"id": c.id, "situacao": c.situacao}
@@ -127,6 +135,7 @@ def alterar_publicacao(pid: int, d: PublicacaoIn, db: Session = Depends(get_db),
     if cats is not None and db.query(func.count(m.CategoriaFonte.id)).filter(
             m.CategoriaFonte.id.in_(cats)).scalar() != len(set(cats)):
         raise HTTPException(422, "Categoria inválida.")
+    obra_antiga = p.obra_id
     for k, v in campos.items():
         setattr(p, k, v)
     if cats is not None:
@@ -135,6 +144,8 @@ def alterar_publicacao(pid: int, d: PublicacaoIn, db: Session = Depends(get_db),
     db.flush()
     if "obra_id" in campos or "edicao" in campos:
         m.recalcular_edicao_atual(db, p.obra_id)
+        if obra_antiga != p.obra_id:
+            m.recalcular_edicao_atual(db, obra_antiga)
     db.commit()
     return {"id": p.id, "titulo": p.titulo}
 

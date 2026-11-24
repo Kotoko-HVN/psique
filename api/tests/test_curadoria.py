@@ -69,3 +69,68 @@ def test_trazer_lei_liga_publicacao(db):
     assert lei.publicacao_id == pub.id and lei.situacao_vigencia == "em vigor" and lei.ano == 2001
     assert lei.ementa.startswith("Dispõe")
     assert db.query(m.Pagina).join(m.VersaoArquivo).filter_by(publicacao_id=pub.id).count() >= 2
+
+
+def test_trocar_obra_recalcula_as_duas(client, fabrica, db):
+    login(client, fabrica.usuario("curador"))
+    a, b = fabrica.obra("A"), fabrica.obra("B")
+    p1 = fabrica.publicacao(obra_id=a.id, edicao=1)
+    p2 = fabrica.publicacao(obra_id=a.id, edicao=2)
+    m.recalcular_edicao_atual(db, a.id)
+    assert client.patch(f"/api/publicacoes/{p2.id}", json={"obra_id": b.id}).status_code == 200
+    db.refresh(p1)
+    db.refresh(p2)
+    assert p1.edicao_atual and p2.edicao_atual
+
+
+def test_revisar_so_sugerida_e_eixo_validacoes(client, fabrica, db):
+    login(client, fabrica.usuario("curador"))
+    e = m.EixoTematico(nome="Dup")
+    db.add(e)
+    db.flush()
+    c = m.ClassificacaoEixo(publicacao_id=fabrica.publicacao().id, eixo_id=e.id, origem="ia",
+                            situacao="confirmada")
+    db.add(c)
+    db.flush()
+    assert client.post(f"/api/classificacoes/{c.id}/rejeitar").status_code == 409
+    outro = client.post("/api/eixos", json={"nome": "Outro"}).json()["id"]
+    assert client.patch(f"/api/eixos/{outro}", json={"nome": "  "}).status_code == 422
+    assert client.patch(f"/api/eixos/{outro}", json={"nome": "Dup"}).status_code == 409
+
+
+def test_patch_categorias_como_psique_app(engine, url_app, client):
+    """O app (psique_app) precisa de DELETE em publicacao_categoria; o resto dos testes roda como owner."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+    from app.db import get_db
+    from app.main import app
+    from app.seguranca import criar_cookie
+    from tests.conftest import Fabrica
+    with Session(engine) as o:
+        f = Fabrica(o)
+        u = f.usuario("curador")
+        cats = [m.CategoriaFonte(nome=f"cat-t{n}") for n in (1, 2)]
+        o.add_all(cats)
+        o.flush()
+        pub = f.publicacao()
+        o.add(m.PublicacaoCategoria(publicacao_id=pub.id, categoria_id=cats[0].id))
+        o.commit()
+        ids = (u.id, pub.id, [c.id for c in cats], u.versao_sessao)
+    eng = create_engine(url_app)
+    try:
+        def sessao():
+            with Session(eng) as s:
+                yield s
+        app.dependency_overrides[get_db] = sessao
+        client.cookies.set("psique_sessao", criar_cookie(ids[0], ids[3]))
+        r = client.patch(f"/api/publicacoes/{ids[1]}", json={"categorias": [ids[2][1]]})
+        assert r.status_code == 200, r.text
+    finally:
+        app.dependency_overrides.clear()
+        eng.dispose()
+        with Session(engine) as o:
+            o.query(m.PublicacaoCategoria).filter_by(publicacao_id=ids[1]).delete()
+            o.query(m.Publicacao).filter_by(id=ids[1]).delete()
+            o.query(m.CategoriaFonte).filter(m.CategoriaFonte.id.in_(ids[2])).delete()
+            o.query(m.Usuario).filter_by(id=ids[0]).delete()
+            o.commit()

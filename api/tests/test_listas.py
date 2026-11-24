@@ -12,8 +12,16 @@ def test_nome_lista_bloqueia_cpf_e_paciente(nome):
         validar_nome_lista(nome)
 
 
-def test_nome_lista_ok():
-    assert validar_nome_lista(" Leituras CAPS ") == "Leituras CAPS"
+@pytest.mark.parametrize("nome", ["Leituras CAPS", "Lei 10.216", "Lei nº 8.069", "Portaria 3.088",
+                                  "Resolução 01/2009"])
+def test_nome_lista_ok(nome):
+    assert validar_nome_lista(f" {nome} ") == nome
+
+
+@pytest.mark.parametrize("nome", ["Lei 10.216 CPF 12345678900", "Portaria 3.088 tel 5199998888"])
+def test_nome_lista_norma_com_cpf_bloqueia(nome):
+    with pytest.raises(ValueError):
+        validar_nome_lista(nome)
 
 
 @pytest.fixture
