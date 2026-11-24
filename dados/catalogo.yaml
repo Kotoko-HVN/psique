@@ -1,0 +1,481 @@
+# URLs e datas (data_site) vêm do feed RSS de crepop.cfp.org.br/publicacoes; categorias inferidas dos filtros do site.
+# conferir: true = categoria não confirmada.
+- arquivo: 2022 - Gestores - SUAS.pdf
+  titulo: Como os psicólogos e as psicólogas podem contribuir para avançar o Sistema Único de Assistência Social (SUAS)? Informações para gestoras e gestores
+  tipo: gestores
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/como-os-psicologos-e-as-psicologas-podem-contribuir-para-avancar-o-sistema-unico-de-assistencia-social-suas-informacoes-para-gestoras-e-gestores/
+  data_site: 2022-10-18
+  data_obra: '2011'
+  categorias:
+  - Documentos para Gestores
+  obra: gestores-suas
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Gestores - SUS.pdf
+  titulo: Como a Psicologia pode contribuir para o avanço do SUS
+  tipo: gestores
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/como-a-psicologia-pode-contribuir-para-o-avanco-do-sus/
+  data_site: 2022-10-18
+  data_obra: '2011'
+  categorias:
+  - Documentos para Gestores
+  obra: gestores-sus
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Alcool e Drogas.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em políticas públicas de álcool e outras drogas
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-politicas-publicas-de-alcool-e-outras-drogas/
+  data_site: 2022-10-20
+  data_obra: '2019'
+  categorias:
+  - Saúde
+  obra: alcool-drogas
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Atencao Basica.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) na atenção básica à saúde
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-na-atencao-basica-a-saude/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Saúde
+  obra: atencao-basica
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - CAPS.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) no CAPS
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-no-caps/
+  data_site: 2022-10-19
+  data_obra: '2013'
+  categorias:
+  - Saúde
+  obra: caps
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - CAPS (031).pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) no Centro de Atenção Psicossocial (CAPS), edição revisada
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-no-centro-de-atencao-psicossocial-caps/
+  data_site: 2022-10-25
+  data_obra: '2022'
+  categorias:
+  - Saúde
+  obra: caps
+  edicao: 2
+  conferir: false
+- arquivo: 2022 - RT - CRAS SUAS.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) no CRAS/SUAS
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-no-cras-suas/
+  data_site: 2022-10-25
+  data_obra: '2021'
+  categorias:
+  - Assistência Social
+  obra: cras-suas
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - CREAS.pdf
+  titulo: Referências técnicas para a prática de psicólogas(os) no Centro de Referência Especializado da Assistência Social (CREAS)
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-a-pratica-de-psicologas-os-no-centro-de-referencia-especializado-da-assistencia-social-creas/
+  data_site: 2022-10-19
+  data_obra: '2013'
+  categorias:
+  - Assistência Social
+  obra: creas
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Educacao Basica.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) na educação básica
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-na-educacao-basica/
+  data_site: 2022-10-20
+  data_obra: '2019'
+  categorias:
+  - Educação
+  obra: educacao-basica
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Emergencias e Desastres.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) na gestão integral de riscos, emergências e desastres
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologas-os-na-gestao-integral-de-riscos-emergencias-e-desastres/
+  data_site: 2022-10-25
+  data_obra: '2021'
+  categorias:
+  - Emergências e desastres
+  obra: emergencias-desastres
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Esporte.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em políticas públicas de esporte
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-politicas-publicas-de-esporte/
+  data_site: 2022-10-20
+  data_obra: '2019'
+  categorias:
+  - Esporte
+  obra: esporte
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Hospitais SUS.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) nos serviços hospitalares do SUS
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-nos-servicos-hospitalares-do-sus/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Saúde
+  obra: hospitais-sus
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - IST HIV Aids.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) nos programas e serviços de IST/HIV/aids
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologas-os-nos-programas-e-servicos-de-ist-hiv-aids/
+  data_site: 2022-10-25
+  data_obra: '2020'
+  categorias:
+  - Saúde
+  obra: ist-hiv-aids
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Medidas Socioeducativas.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em medidas socioeducativas
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-medidas-socioeducativas/
+  data_site: 2022-10-25
+  data_obra: '2021'
+  categorias: []
+  obra: medidas-socioeducativas
+  edicao: 1
+  conferir: true
+- arquivo: 2022 - RT - Mobilidade e Transito.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em políticas públicas de mobilidade humana e trânsito
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-politicas-publicas-de-mobilidade-humana-e-transito/
+  data_site: 2022-10-18
+  data_obra: '2018'
+  categorias:
+  - Mobilidade Urbana
+  obra: mobilidade-transito
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Mulher em Violencia.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em programas de atenção à mulher em situação de violência
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-programas-de-atencao-a-mulher-em-situacao-de-violencia/
+  data_site: 2022-10-19
+  data_obra: '2012'
+  categorias: []
+  obra: mulheres-violencia
+  edicao: 1
+  conferir: true
+- arquivo: 2022 - RT - Povos Indigenas.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) junto aos povos indígenas
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-junto-aos-povos-indigenas/
+  data_site: 2022-10-25
+  data_obra: '2022'
+  categorias: []
+  obra: povos-indigenas
+  edicao: 1
+  conferir: true
+- arquivo: 2022 - RT - Povos Tradicionais.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) com povos tradicionais
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-com-povos-tradicionais/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Povos tradicionais
+  obra: povos-tradicionais
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Questoes da Terra.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em questões relativas à terra
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-questoes-relativas-a-terra/
+  data_site: 2022-10-20
+  data_obra: '2019'
+  categorias: []
+  obra: questoes-da-terra
+  edicao: 1
+  conferir: true
+- arquivo: 2022 - RT - Relacoes Raciais.pdf
+  titulo: 'Relações raciais: referências técnicas para atuação de psicólogas(os)'
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/relacoes-raciais-referencias-tecnicas-para-a-atuacao-de-psicologasos/
+  data_site: 2022-10-19
+  data_obra: '2017'
+  categorias: []
+  obra: relacoes-raciais
+  edicao: 1
+  conferir: true
+- arquivo: 2022 - RT - Saude do Trabalhador.pdf
+  titulo: 'Saúde do trabalhador no âmbito da saúde pública: referências para atuação da(o) psicóloga(o)'
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/saude-do-trabalhador-no-ambito-da-saude-publica-referencias-para-atuacao-dao-psicologao/
+  data_site: 2022-10-20
+  data_obra: '2019'
+  categorias:
+  - Saúde
+  obra: saude-trabalhador
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Seguranca Publica.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) na política de segurança pública
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-na-politica-de-seguranca-publica/
+  data_site: 2022-10-25
+  data_obra: '2020'
+  categorias:
+  - Segurança Pública
+  obra: seguranca-publica
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Sistema Prisional.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) no sistema prisional
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologas-os-no-sistema-prisional/
+  data_site: 2022-10-25
+  data_obra: '2021'
+  categorias:
+  - Sistema Prisional
+  obra: sistema-prisional
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Varas de Familia.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em varas de família
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologas-em-varas-de-familia/
+  data_site: 2022-10-20
+  data_obra: '2019'
+  categorias:
+  - Sociojurídico
+  obra: varas-familia
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - RT - Violencia Sexual Infantojuvenil.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) na rede de proteção às crianças e adolescentes em situação de violência sexual
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-na-rede-de-protecao-as-criancas-e-adolescentes-em-situacao-de-violencia-sexual/
+  data_site: 2022-10-25
+  data_obra: '2020'
+  categorias:
+  - Crianças e Adolescentes
+  obra: violencia-sexual-infantojuvenil
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Seminario IX - Centro-Oeste.pdf
+  titulo: 'IX Seminário Nacional Psicologia e Políticas Públicas: Psicologia na defesa das políticas públicas — etapa Centro-Oeste'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/ix-seminario-nacional-psicologia-e-politicas-publicas-psicologia-na-defesa-das-politicas-publicas-etapa-centro-oeste/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Seminários
+  obra: seminario-ix-centro-oeste
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Seminario IX - Geral.pdf
+  titulo: 'IX Seminário Nacional Psicologia e Políticas Públicas: Psicologia na defesa das políticas públicas — etapa nacional (geral)'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/ix-seminario-nacional-psicologia-e-politicas-publicas-psicologia-na-defesa-das-politicas-publicas-geral/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Seminários
+  obra: seminario-ix-geral
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Seminario IX - Nordeste.pdf
+  titulo: 'IX Seminário Nacional Psicologia e Políticas Públicas: Psicologia na defesa das políticas públicas — etapa Nordeste'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/ix-seminario-nacional-psicologia-e-politicas-publicas-psicologia-na-defesa-das-politicas-publicas-etapa-nordeste/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Seminários
+  obra: seminario-ix-nordeste
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Seminario IX - Norte.pdf
+  titulo: 'IX Seminário Nacional Psicologia e Políticas Públicas: Psicologia na defesa das políticas públicas — etapa Norte'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/ix-seminario-nacional-psicologia-e-politicas-publicas-psicologia-na-defesa-das-politicas-publicas-etapa-norte/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Seminários
+  obra: seminario-ix-norte
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Seminario IX - Sudeste.pdf
+  titulo: 'IX Seminário Nacional Psicologia e Políticas Públicas: Psicologia na defesa das políticas públicas — etapa Sudeste'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/ix-seminario-nacional-psicologia-e-politicas-publicas-psicologia-na-defesa-das-politicas-publicas-etapa-sudeste/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Seminários
+  obra: seminario-ix-sudeste
+  edicao: 1
+  conferir: false
+- arquivo: 2022 - Seminario IX - Sul.pdf
+  titulo: 'IX Seminário Nacional Psicologia e Políticas Públicas: Psicologia na defesa das políticas públicas — etapa Sul'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/ix-seminario-nacional-psicologia-e-politicas-publicas-psicologia-na-defesa-das-politicas-publicas-etapa-sul/
+  data_site: 2022-10-25
+  data_obra: '2019'
+  categorias:
+  - Seminários
+  obra: seminario-ix-sul
+  edicao: 1
+  conferir: false
+- arquivo: 2023 - RT - LGBTQIA+.pdf
+  titulo: Referência técnica para atuação de psicólogas, psicólogos e psicologues em políticas públicas para a população LGBTQIA+
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencia-tecnica-para-atuacao-de-psicologas-psicologos-e-psicologues-em-politcas-publicas-para-a-populacao-lgbtqia/
+  data_site: 2023-06-29
+  data_obra: '2023'
+  categorias: []
+  obra: lgbtqia
+  edicao: 1
+  conferir: true
+- arquivo: 2023 - Seminario XII - Migracao e Refugio.pdf
+  titulo: 'XII Seminário de Psicologia e Políticas Públicas: interface entre Psicologia e populações em situação de refúgio, migração e apatridia'
+  tipo: seminario
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/xii-seminario-de-psicologia-e-politicas-publicas-interface-entre-psicologia-e-populacoes-em-situacao-de-refugio-migracao-e-apatridia/
+  data_site: 2023-11-18
+  data_obra: '2024'
+  categorias:
+  - Seminários
+  obra: seminario-xii-migracao-refugio
+  edicao: 1
+  conferir: false
+- arquivo: 2024 - RT - Povos Indigenas 2a ed.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) junto aos povos indígenas, 2ª edição
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-junto-aos-povos-indigenas-2a-edicao/
+  data_site: 2024-04-18
+  data_obra: '2024'
+  categorias: []
+  obra: povos-indigenas
+  edicao: 2
+  conferir: true
+- arquivo: 2025 - Gestores - SUAS.pdf
+  titulo: 'Como as psicólogas e os psicólogos podem contribuir para avançar o SUAS: informações para gestoras e gestores, 2ª edição'
+  tipo: gestores
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/como-as-psicologas-e-os-psicologos-podem-contribuir-para-avancar-o-suas-informacoes-para-gestoras-e-gestores/
+  data_site: 2025-11-28
+  data_obra: '2025'
+  categorias:
+  - Documentos para Gestores
+  obra: gestores-suas
+  edicao: 2
+  conferir: false
+- arquivo: 2025 - Mostra - Praticas na RAPS.pdf
+  titulo: I Mostra Nacional de Práticas Profissionais da Rede de Atenção Psicossocial (RAPS)
+  tipo: mostra
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/i-mostra-nacional-de-praticas-profissionais-da-rede-de-atencao-psicossocial-raps/
+  data_site: 2025-11-27
+  data_obra: '2025'
+  categorias: []
+  obra: mostra-raps
+  edicao: 1
+  conferir: true
+- arquivo: 2025 - RT - Direitos Sexuais e Reprodutivos.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em políticas públicas de direitos sexuais e direitos reprodutivos
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-politicas-publicas-de-direitos-sexuais-e-direitos-reprodutivos-2025/
+  data_site: 2025-04-15
+  data_obra: '2025'
+  categorias: []
+  obra: direitos-sexuais-reprodutivos
+  edicao: 1
+  conferir: true
+- arquivo: 2025 - RT - Mulheres em Violencia.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) nos serviços de atendimento às mulheres em situação de violência
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologas-os-nos-servicos-de-atendimento-as-mulheres-em-situacao-de-violencia/
+  data_site: 2025-04-15
+  data_obra: '2024'
+  categorias: []
+  obra: mulheres-violencia
+  edicao: 2
+  conferir: true
+- arquivo: 2025 - RT - Pessoas Idosas.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) junto às pessoas idosas nas políticas públicas
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologas-os-junto-as-pessoas-idosas-nas-politicas-publicas-2/
+  data_site: 2025-11-28
+  data_obra: '2025'
+  categorias: []
+  obra: pessoas-idosas
+  edicao: 1
+  conferir: true
+- arquivo: 2025 - RT - Populacao de Rua.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) em políticas públicas para a população em situação de rua
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-em-politicas-publicas-para-a-populacao-em-situacao-de-rua/
+  data_site: 2025-08-19
+  data_obra: '2025'
+  categorias: []
+  obra: populacao-de-rua
+  edicao: 1
+  conferir: true
+- arquivo: 2025 - RT - Quilombolas.pdf
+  titulo: Referências técnicas para atuação de psicólogas(os) junto aos povos quilombolas
+  tipo: referencia_tecnica
+  fonte: CFP/CREPOP
+  url_oficial: https://crepop.cfp.org.br/publicacoes/referencias-tecnicas-para-atuacao-de-psicologasos-junto-aos-povos-quilombolas/
+  data_site: 2025-08-13
+  data_obra: '2025'
+  categorias: []
+  obra: quilombolas
+  edicao: 1
+  conferir: true
