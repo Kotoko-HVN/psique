@@ -6,6 +6,8 @@ name: psique
 
 services:
   db:
+    cpus: "1.0"
+    mem_limit: 768m
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -33,6 +35,8 @@ services:
         condition: service_healthy
 
   api:
+    cpus: "1.0"
+    mem_limit: 512m
     build: ./api
     image: psique-api:local
     restart: unless-stopped
@@ -54,6 +58,8 @@ services:
 
   # Ingestão e testes: docker compose run --rm cli python -m pytest -q
   cli:
+    cpus: "2.0"
+    mem_limit: 1g
     image: psique-api:local
     profiles: [cli]
     env_file: .env
@@ -71,6 +77,8 @@ services:
         condition: service_healthy
 
   web:
+    cpus: "0.5"
+    mem_limit: 128m
     build: ./web
     image: psique-web:local
     restart: unless-stopped
@@ -87,6 +95,8 @@ services:
   # Túnel Cloudflare: publica o web em https://psique.kerlonr.com.br sem abrir portas.
   # Credencial em deploy/tunnel.json (fora do git; criada por scripts/criar-tunel.sh).
   tunnel:
+    cpus: "0.5"
+    mem_limit: 128m
     image: cloudflare/cloudflared:2026.10.0
     restart: unless-stopped
     user: "1000"   # dono do deploy/tunnel.json (chmod 600) no servidor
@@ -99,6 +109,8 @@ services:
 
   # Backup diário do banco (pg_dump), 14 dias de retenção em ./backups.
   backup:
+    cpus: "0.5"
+    mem_limit: 256m
     image: postgres:16-alpine
     restart: unless-stopped
     environment:

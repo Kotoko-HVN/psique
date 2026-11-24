@@ -11,3 +11,4 @@ backups/
 .superpowers/
 test-results/
 playwright-report/
+logs/
