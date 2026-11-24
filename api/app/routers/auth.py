@@ -1,4 +1,5 @@
 import re
+import threading
 import time
 from typing import Literal
 
@@ -11,13 +12,16 @@ from sqlalchemy.orm import Session
 from app import models as m
 from app.db import get_db
 from app.deps import usuario_atual
-from app.seguranca import MAX_AGE, criar_cookie, hash_senha, verificar_senha
+from app.seguranca import MAX_AGE, criar_cookie, hash_senha, ler_cookie, verificar_senha
 
 router = APIRouter(prefix="/api")
 
 # shortcut: em memória, zera ao reiniciar; trocar por tabela se houver >1 worker
 tentativas: dict[str, list[float]] = {}
+cadastros: dict[str, list[float]] = {}
+_trava = threading.Lock()
 LIMITE, JANELA = 10, 300
+LIMITE_CADASTRO, JANELA_CADASTRO = 5, 600
 _FALSO = hash_senha("senha-inexistente")  # iguala o tempo de resposta de e-mail desconhecido
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -48,8 +52,27 @@ def _publico(u: m.Usuario) -> dict:
             "municipio_id": u.municipio_id}
 
 
+def _ip(request: Request) -> str:
+    return request.client.host if request.client else "?"
+
+
+def _checar(reg: dict, ip: str, limite: int, janela: int, anotar: bool = False) -> list[float]:
+    """Poda o registro, aplica o limite por IP e devolve as marcas recentes (sob trava)."""
+    agora = time.time()
+    with _trava:
+        for k in [k for k, v in reg.items() if not v or agora - v[-1] >= janela]:
+            del reg[k]
+        recentes = [t for t in reg.get(ip, []) if agora - t < janela]
+        if len(recentes) >= limite:
+            raise HTTPException(429, "Muitas tentativas. Aguarde alguns minutos.")
+        if anotar:
+            reg[ip] = recentes + [agora]
+        return recentes
+
+
 @router.post("/auth/cadastro", status_code=201)
-def cadastro(d: Cadastro, db: Session = Depends(get_db)):
+def cadastro(d: Cadastro, request: Request, db: Session = Depends(get_db)):
+    _checar(cadastros, _ip(request), LIMITE_CADASTRO, JANELA_CADASTRO, anotar=True)
     if not db.get(m.Municipio, d.municipio_id):
         raise HTTPException(422, "Município inválido.")
     u = m.Usuario(nome=d.nome.strip(), email=d.email, senha_hash=hash_senha(d.senha),
@@ -65,17 +88,13 @@ def cadastro(d: Cadastro, db: Session = Depends(get_db)):
 
 @router.post("/auth/entrar")
 def entrar(d: Entrar, request: Request, response: Response, db: Session = Depends(get_db)):
-    ip = request.client.host if request.client else "?"
-    agora = time.time()
-    for k in [k for k, v in tentativas.items() if not v or agora - v[-1] >= JANELA]:
-        del tentativas[k]  # poda IPs sem falha recente
-    recentes = [t for t in tentativas.get(ip, []) if agora - t < JANELA]
-    if len(recentes) >= LIMITE:
-        raise HTTPException(429, "Muitas tentativas. Aguarde alguns minutos.")
+    ip = _ip(request)
+    recentes = _checar(tentativas, ip, LIMITE, JANELA)
     u = db.query(m.Usuario).filter(func.lower(m.Usuario.email) == d.email.strip().lower()).first()
     ok = verificar_senha(u.senha_hash if u else _FALSO, d.senha)
     if not (u and ok and u.ativo):
-        tentativas[ip] = recentes + [agora]  # só falhas contam; sucesso não zera
+        with _trava:
+            tentativas[ip] = recentes + [time.time()]  # só falhas contam; sucesso não zera
         raise HTTPException(401, "E-mail ou senha incorretos.")
     response.set_cookie("psique_sessao", criar_cookie(u.id, u.versao_sessao), max_age=MAX_AGE,
                         httponly=True, secure=True, samesite="lax", path="/")
@@ -83,7 +102,13 @@ def entrar(d: Entrar, request: Request, response: Response, db: Session = Depend
 
 
 @router.post("/auth/sair")
-def sair(response: Response):
+def sair(response: Response, request: Request, db: Session = Depends(get_db)):
+    c = request.cookies.get("psique_sessao")
+    ids = ler_cookie(c) if c else None
+    u = db.get(m.Usuario, ids[0]) if ids else None
+    if u and u.versao_sessao == ids[1]:
+        u.versao_sessao += 1  # revoga o cookie, inclusive cópias
+        db.commit()
     response.delete_cookie("psique_sessao", path="/", secure=True, httponly=True, samesite="lax")
     return {"ok": True}
 

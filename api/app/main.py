@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -28,6 +29,9 @@ async def csrf(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "OPTIONS") and \
             request.headers.get("x-requested-with") != "psique":
         return JSONResponse({"detail": "Cabeçalho CSRF ausente."}, status_code=403)
+    origem = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD", "OPTIONS") and origem and             urlsplit(origem).netloc != request.headers.get("host"):
+        return JSONResponse({"detail": "Origem não permitida."}, status_code=403)
     return await call_next(request)
 
 

@@ -12,6 +12,7 @@ CAD = {"nome": "Ana", "email": "ana@exemplo.org", "senha": "senha-longa-123",
 @pytest.fixture(autouse=True)
 def _zera_limite():
     auth.tentativas.clear()
+    auth.cadastros.clear()
 
 
 @pytest.fixture
@@ -109,3 +110,24 @@ def test_admin_nao_se_rebaixa_e_csrf_no_patch(client, fabrica):
     r = client.patch(f"/api/admin/usuarios/{adm.id}", json={"ativo": True},
                      headers={"X-Requested-With": ""})
     assert r.status_code == 403
+
+
+def test_cadastro_tem_rate_limit(client, cad):
+    codigos = [client.post("/api/auth/cadastro", json={**cad, "email": f"x{i}@exemplo.org"}).status_code
+               for i in range(6)]
+    assert codigos == [201] * 5 + [429]
+
+
+def test_sair_revoga_cookie(client, fabrica, db):
+    u = fabrica.usuario()
+    login(client, u)
+    cookie = client.cookies.get("psique_sessao")
+    assert client.post("/api/auth/sair").status_code == 200
+    client.cookies.set("psique_sessao", cookie)
+    assert client.get("/api/auth/eu").status_code == 401
+
+
+def test_origem_diferente_403(client, fabrica):
+    login(client, fabrica.usuario())
+    assert client.post("/api/auth/sair", headers={"Origin": "https://evil.example"}).status_code == 403
+    assert client.post("/api/auth/sair", headers={"Origin": "https://testserver"}).status_code == 200

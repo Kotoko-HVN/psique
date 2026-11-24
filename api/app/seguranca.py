@@ -1,3 +1,5 @@
+import threading
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from itsdangerous import BadSignature, URLSafeTimedSerializer
@@ -5,17 +7,21 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from app.config import settings
 
 MAX_AGE = 12 * 3600
-_ph = PasswordHasher()
+# perfil OWASP (19 MiB); hashes antigos seguem verificáveis (parâmetros ficam no hash)
+_ph = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
+_sem = threading.BoundedSemaphore(4)  # limita memória de hashes simultâneos
 _ser = URLSafeTimedSerializer(settings.secret_key, salt="psique-sessao")
 
 
 def hash_senha(senha: str) -> str:
-    return _ph.hash(senha)
+    with _sem:
+        return _ph.hash(senha)
 
 
 def verificar_senha(hash_: str, senha: str) -> bool:
     try:
-        return _ph.verify(hash_, senha)
+        with _sem:
+            return _ph.verify(hash_, senha)
     except VerificationError:
         return False
 
