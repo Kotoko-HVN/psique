@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import admin, auth
+from app.routers import admin, auth, busca
 
 dev = settings.ambiente != "producao"
 app = FastAPI(title="Psique", docs_url="/api/docs" if dev else None, redoc_url=None,
@@ -20,6 +20,7 @@ async def csrf(request: Request, call_next):
 
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(busca.router)
 
 
 @app.get("/api/saude")
