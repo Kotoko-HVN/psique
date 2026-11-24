@@ -166,8 +166,7 @@ function Catalogo() {
 }
 
 type Lei = { numero: number | string; ano: number | null; total_paginas: number; total_publicacoes: number; situacao: string | null }
-// shortcut: valores de situação assumidos (texto livre no banco); trocar se a curadoria definir outra lista.
-const SITUACOES = ['vigente', 'revogada', 'alterada']
+const SITUACOES = ['não conferida', 'em vigor', 'revogada', 'alterada']
 
 function Leis() {
   const toast = useToast()
@@ -191,8 +190,7 @@ function Leis() {
               <td className="mono">{l.total_paginas}</td>
               <td className="mono">{l.total_publicacoes}</td>
               <td><Select rotulo="Situação" className="sel-compacto" value={l.situacao ?? ''} onChange={(e) => mudar(l, e.target.value)}>
-                <option value="" disabled>Pendente</option>
-                {SITUACOES.map((s) => <option key={s} value={s}>{s}</option>)}
+                                {SITUACOES.map((s) => <option key={s} value={s}>{s}</option>)}
               </Select></td>
             </tr>
           ))}

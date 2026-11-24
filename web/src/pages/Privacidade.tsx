@@ -34,7 +34,7 @@ export function Privacidade() {
   async function anonimizar() {
     if (!confirm('Anonimizar agora todas as consultas com prazo de guarda vencido? Isto não pode ser desfeito.')) return
     setOcupado(true)
-    try { await api('/privacidade/anonimizar-vencidos', { method: 'POST' }); toast('Registros vencidos anonimizados.', 'ok'); carregar() } catch (e) { toast((e as Error).message, 'erro') } finally { setOcupado(false) }
+    try { const r = await api<{ anonimizados: number }>('/privacidade/anonimizar-vencidos', { method: 'POST' }); toast(`${r.anonimizados} registros anonimizados.`, 'ok'); carregar() } catch (e) { toast((e as Error).message, 'erro') } finally { setOcupado(false) }
   }
   const paginas = c && porPagina ? Math.ceil(c.total / porPagina) : 1
 
