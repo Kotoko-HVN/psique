@@ -14,6 +14,7 @@ type Opcoes = {
   redirecionar401?: boolean
 }
 
+export const EVENTO_401 = 'psique:sessao-expirada'
 const PUBLICAS = ['/entrar', '/cadastro']
 
 function mensagem(status: number, dados: unknown): string {
@@ -50,8 +51,8 @@ export async function api<T>(path: string, { method = 'GET', body, signal, redir
   const dados = resp.status === 204 ? null : tipo.includes('application/json') ? await resp.json() : await resp.text()
 
   if (resp.status === 401 && redirecionar401 && !PUBLICAS.includes(location.pathname)) {
-    const volta = encodeURIComponent(location.pathname + location.search)
-    location.assign(`/entrar?volta=${volta}`)
+    // sem location.assign: recarregar a página apagava formulários e a rota da conta anterior vazava no ?volta
+    window.dispatchEvent(new Event(EVENTO_401))
   }
   if (!resp.ok) throw new ApiError(resp.status, mensagem(resp.status, dados), dados)
   return dados as T

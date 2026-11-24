@@ -19,3 +19,9 @@ export const CONTA: ItemNav = { rota: '/conta', rotulo: 'Conta', icone: CircleUs
 export const navDoPerfil = (perfil: Perfil) => NAV.filter((i) => !i.perfis || i.perfis.includes(perfil))
 
 export const perfisDa = (rota: string) => NAV.find((i) => i.rota === rota)?.perfis
+
+/** Destino pós-login: cai em /busca se a rota pedida não é do perfil (ex.: ?volta=/curadoria de outra conta). */
+export function destinoDoPerfil(destino: string, perfil: Perfil): string {
+  const item = NAV.find((i) => destino === i.rota || destino.startsWith(i.rota + '/') || destino.startsWith(i.rota + '?'))
+  return item?.perfis && !item.perfis.includes(perfil) ? '/busca' : destino
+}

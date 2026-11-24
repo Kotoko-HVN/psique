@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { destinoSeguro } from '../api'
 import { useAuth } from '../auth'
+import { destinoDoPerfil } from '../navegacao'
 import { MolduraAcesso } from '../components/MolduraAcesso'
 import { Button, Input } from '../components/ui'
 
@@ -15,15 +16,15 @@ export function Entrar() {
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  if (usuario) return <Navigate to={destino} replace />
+  if (usuario) return <Navigate to={destinoDoPerfil(destino, usuario.perfil)} replace />
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
     setErro(null)
     setEnviando(true)
     try {
-      await entrar(email.trim(), senha)
-      navigate(destino, { replace: true })
+      const u = await entrar(email.trim(), senha)
+      navigate(destinoDoPerfil(destino, u.perfil), { replace: true })
     } catch (err) {
       setErro((err as Error).message)
       setEnviando(false)

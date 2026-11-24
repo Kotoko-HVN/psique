@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { ShieldOff } from 'lucide-react'
-import { api, ApiError } from './api'
+import { api, ApiError, EVENTO_401 } from './api'
 import { Empty } from './components/Empty'
 import { Spinner } from './components/Spinner'
 
@@ -19,7 +19,9 @@ export type Usuario = {
 type Auth = {
   usuario: Usuario | null
   carregando: boolean
-  entrar: (email: string, senha: string) => Promise<void>
+  /** true após Sair: a próxima tela de login não guarda a rota da conta anterior. */
+  saiu: boolean
+  entrar: (email: string, senha: string) => Promise<Usuario>
   sair: () => Promise<void>
 }
 
@@ -28,6 +30,7 @@ const Ctx = createContext<Auth | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const [saiu, setSaiu] = useState(false)
 
   useEffect(() => {
     api<Usuario>('/auth/eu', { redirecionar401: false })
@@ -36,14 +39,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!(e instanceof ApiError && e.status === 401)) console.error(e)
       })
       .finally(() => setCarregando(false))
+    // 401 em qualquer chamada: derruba só o estado (o redirecionamento é do roteador, sem recarregar a página)
+    const expirou = () => setUsuario(null)
+    window.addEventListener(EVENTO_401, expirou)
+    return () => window.removeEventListener(EVENTO_401, expirou)
   }, [])
 
   const entrar = useCallback(async (email: string, senha: string) => {
     await api('/auth/entrar', { method: 'POST', body: { email, senha } })
-    setUsuario(await api<Usuario>('/auth/eu', { redirecionar401: false }))
+    const u = await api<Usuario>('/auth/eu', { redirecionar401: false })
+    setSaiu(false)
+    setUsuario(u)
+    return u
   }, [])
 
   const sair = useCallback(async () => {
+    setSaiu(true)
     try {
       await api('/auth/sair', { method: 'POST', redirecionar401: false })
     } finally {
@@ -51,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <Ctx.Provider value={{ usuario, carregando, entrar, sair }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ usuario, carregando, saiu, entrar, sair }}>{children}</Ctx.Provider>
 }
 
 export function useAuth(): Auth {
@@ -62,9 +73,10 @@ export function useAuth(): Auth {
 
 /** Exige sessão; com `perfis`, exige também um dos perfis. */
 export function Protegida({ perfis, children }: { perfis?: Perfil[]; children: ReactNode }) {
-  const { usuario, carregando } = useAuth()
+  const { usuario, carregando, saiu } = useAuth()
   const loc = useLocation()
   if (carregando) return <div className="carregando-tela"><Spinner grande rotulo="Carregando sessão" /></div>
+  if (!usuario && saiu) return <Navigate to="/entrar" replace />
   if (!usuario) return <Navigate to={`/entrar?volta=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
   if (perfis && !perfis.includes(usuario.perfil)) {
     return (
