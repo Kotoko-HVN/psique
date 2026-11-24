@@ -28,6 +28,11 @@ export function Busca() {
   const [filtrosAbertos, setFiltrosAbertos] = useState(false)
   const nFiltros = (['eixo', 'categoria', 'tipo', 'fonte'] as const).filter((k) => filtros[k]).length + (filtros.anteriores ? 1 : 0)
   const campo = useRef<HTMLInputElement>(null)
+  // registro de consulta (LGPD): só busca submetida (Enter ou URL com ?q=), não o debounce nem paginação/filtro
+  const viaDebounce = useRef<string | null>(null)
+  const registrada = useRef<string | null>(null)
+  const forcar = useRef(false)
+  const [tick, setTick] = useState(0)
 
   function atualizar(mudancas: Record<string, string | null>) {
     const p = new URLSearchParams(params)
@@ -42,7 +47,7 @@ export function Busca() {
   // campo -> URL, com debounce
   useEffect(() => {
     if (texto.trim() === q.trim()) return
-    const t = setTimeout(() => atualizar({ q: texto.trim() || null }), 250)
+    const t = setTimeout(() => { viaDebounce.current = texto.trim(); atualizar({ q: texto.trim() || null }) }, 250)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [texto])
@@ -67,19 +72,20 @@ export function Busca() {
     if (pagina > 1) qs.set('pagina', String(pagina))
     for (const k of ['eixo', 'categoria', 'tipo', 'fonte'] as const) if (filtros[k]) qs.set(k, filtros[k])
     if (filtros.anteriores) qs.set('anteriores', 'true')
+    if (forcar.current || (q !== registrada.current && q !== viaDebounce.current)) { qs.set('registrar', '1'); registrada.current = q; forcar.current = false }
     setCarregando(true)
     api<Resposta>(`/busca?${qs}`, { signal: ctl.signal })
       .then((r) => { setDados(r); setErro(null); setCarregando(false) })
       .catch((e: Error) => { if (e.name !== 'AbortError') { setErro(e.message); setCarregando(false) } })
     return () => ctl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.toString()])
+  }, [params.toString(), tick])
 
   const paginas = dados ? Math.ceil(dados.total / POR_PAGINA) : 0
 
   return (
     <div className="busca">
-      <form className="busca__campo" role="search" onSubmit={(e) => { e.preventDefault(); atualizar({ q: texto.trim() || null }) }}>
+      <form className="busca__campo" role="search" onSubmit={(e) => { e.preventDefault(); forcar.current = true; viaDebounce.current = null; atualizar({ q: texto.trim() || null }); setTick((n) => n + 1) }}>
         <Search size={20} strokeWidth={1.5} aria-hidden="true" />
         <input ref={campo} className="busca__input" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={300}
           placeholder="Busque uma frase, termo ou lei…" aria-label="Buscar nas Referências Técnicas" autoFocus aria-keyshortcuts="/" />

@@ -20,6 +20,7 @@ def test_anonimiza_so_vencidos(client, fabrica, db):
     novo = db.query(m.RegistroConsulta).filter_by(termo="novo").one()
     db.refresh(velho)
     assert velho.anonimizado and velho.usuario_id is None and velho.criado_em.hour == 0
+    assert velho.prazo_guarda.hour == 0 and velho.prazo_guarda.minute == 0
     assert not novo.anonimizado and novo.usuario_id == u.id
 
 

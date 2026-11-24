@@ -84,7 +84,9 @@ def test_filtro_eixo_so_confirmada(db, fabrica):
 def test_busca_registra_consulta(client, db, fabrica, acervo):
     u = fabrica.usuario()
     login(client, u)
-    r = client.get("/api/busca", params={"q": "sigilo"})
+    client.get("/api/busca", params={"q": "sigilo"})  # digitando: não grava
+    assert db.query(m.RegistroConsulta).filter_by(usuario_id=u.id).count() == 0
+    r = client.get("/api/busca", params={"q": "sigilo", "registrar": 1})
     assert r.status_code == 200 and r.json()["total"] == 1
     reg = db.query(m.RegistroConsulta).filter_by(usuario_id=u.id).one()
     assert (reg.termo, reg.total_resultados, reg.perfil) == ("sigilo", 1, "profissional")

@@ -11,7 +11,7 @@ def anonimizar_vencidos(db: Session, agora: datetime | None = None) -> int:
     """Desvincula o usuário e trunca o horário das consultas com prazo de guarda vencido."""
     r = db.execute(text(
         "UPDATE registro_consulta SET usuario_id = NULL, anonimizado = true, "
-        "criado_em = date_trunc('day', criado_em) "
+        "criado_em = date_trunc('day', criado_em), prazo_guarda = date_trunc('day', prazo_guarda) "
         "WHERE prazo_guarda < :agora AND NOT anonimizado"),
         {"agora": agora or datetime.now(timezone.utc)})
     db.commit()
