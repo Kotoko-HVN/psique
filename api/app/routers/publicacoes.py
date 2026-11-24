@@ -38,6 +38,8 @@ def _resumo(db: Session, p: m.Publicacao) -> dict:
             "data_obra": p.data_obra, "paginas": paginas,
             "vigente_versao": v.id if v else None, "vigente_versao_numero": v.numero if v else None,
             "edicao": p.edicao, "eh_edicao_atual": p.edicao_atual,
+            "url_oficial": p.url_oficial, "data_conferencia_fonte": p.data_conferencia_fonte,
+            "obra": {"id": p.obra_id, "nome": db.get(m.Obra, p.obra_id).titulo} if p.obra_id else None,
             "eixos": [{"id": e.id, "nome": e.nome, "origem": c.origem, "situacao": c.situacao}
                       for c, e in eixos],
             "categorias": [_nome(c) for c in cats]}
@@ -88,7 +90,6 @@ def ficha(pid: int, db: Session = Depends(get_db)):
             e["paginas"].append(pg)
         leis = list(por_lei.values())
     r.update({
-        "url_oficial": p.url_oficial, "data_conferencia_fonte": p.data_conferencia_fonte,
         "versoes": [{"id": x.id, "numero": x.numero, "vigente": x.vigente,
                      "data_coleta": x.data_coleta, "hash": x.hash_sha256} for x in versoes],
         "edicoes": [{"publicacao_id": x.id, "titulo": x.titulo, "edicao": x.edicao,

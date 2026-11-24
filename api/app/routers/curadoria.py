@@ -120,6 +120,16 @@ def rejeitar(cid: int, db: Session = Depends(get_db), u: m.Usuario = Depends(cur
     return _revisar(cid, "rejeitada", db, u)
 
 
+@router.get("/obras")
+def obras(db: Session = Depends(get_db), _=Depends(curador)):
+    pubs = db.query(m.Publicacao).filter(m.Publicacao.obra_id.isnot(None)).order_by(
+        m.Publicacao.edicao).all()
+    return [{"id": o.id, "nome": o.titulo,
+             "publicacoes": [{"id": p.id, "titulo": p.titulo, "edicao": p.edicao}
+                             for p in pubs if p.obra_id == o.id]}
+            for o in db.query(m.Obra).order_by(m.Obra.titulo)]
+
+
 @router.patch("/publicacoes/{pid}")
 def alterar_publicacao(pid: int, d: PublicacaoIn, db: Session = Depends(get_db),
                        _=Depends(curador)):

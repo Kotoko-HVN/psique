@@ -140,41 +140,55 @@ function Eixos() {
   )
 }
 
-type Pub = { id: number; titulo: string; edicao?: string | null; data_site?: string | null; data_obra?: string | null; url_oficial?: string | null; data_conferencia_fonte?: string | null }
+type Pub = { id: number; titulo: string; edicao: number | null; data_site: string | null; data_obra: string | null; url_oficial: string | null; data_conferencia_fonte: string | null; obra: { id: number; nome: string } | null }
+type ObraOpt = { id: number; nome: string; publicacoes: { id: number; titulo: string; edicao: number | null }[] }
+const CAMPOS = ['titulo', 'edicao', 'data_obra', 'data_site', 'data_conferencia_fonte', 'url_oficial', 'obra_id'] as const
+type Form = Record<(typeof CAMPOS)[number], string>
+const paraForm = (p: Pub): Form => ({
+  titulo: p.titulo, edicao: String(p.edicao ?? ''), data_obra: p.data_obra ?? '', data_site: p.data_site ?? '',
+  data_conferencia_fonte: p.data_conferencia_fonte ?? '', url_oficial: p.url_oficial ?? '', obra_id: String(p.obra?.id ?? ''),
+})
 
 function Catalogo() {
   const toast = useToast()
   const { dados, erro, recarregar } = useLista<Pub[]>('/publicacoes')
+  const { dados: obras } = useLista<ObraOpt[]>('/obras')
   const [sel, setSel] = useState<Pub | null>(null)
-  const [obra, setObra] = useState('')
+  const [form, setForm] = useState<Form | null>(null)
   async function salvar(e: React.FormEvent) {
     e.preventDefault()
-    if (!sel) return
-    // campos vazios viram null; obra_id só segue se preenchido (vincula a edição à mesma obra)
-    const v = (x?: string | null) => (x && x.trim() ? x.trim() : null)
-    const corpo: Record<string, unknown> = {
-      titulo: sel.titulo.trim(), url_oficial: v(sel.url_oficial), data_site: v(sel.data_site), data_obra: v(sel.data_obra),
-      data_conferencia_fonte: v(sel.data_conferencia_fonte), edicao: v(sel.edicao),
+    if (!sel || !form) return
+    // só o que mudou: campo não carregado ou intocado nunca vira null no PATCH
+    const orig = paraForm(sel)
+    const corpo: Record<string, unknown> = {}
+    for (const k of CAMPOS) {
+      const v = form[k].trim()
+      if (v === orig[k].trim()) continue
+      if (k === 'edicao' || k === 'obra_id') { if (v) corpo[k] = Number(v) }
+      else corpo[k] = v || null
     }
-    if (obra.trim()) corpo.obra_id = Number(obra)
-    try { await api(`/publicacoes/${sel.id}`, { method: 'PATCH', body: corpo }); toast('Publicação atualizada.', 'ok'); setSel(null); recarregar() } catch (err) { toast((err as Error).message, 'erro') }
+    if (!Object.keys(corpo).length) { toast('Nada a salvar.', 'ok'); return }
+    try { await api(`/publicacoes/${sel.id}`, { method: 'PATCH', body: corpo }); toast('Publicação atualizada.', 'ok'); setSel(null); setForm(null); recarregar() } catch (err) { toast((err as Error).message, 'erro') }
   }
-  const set = (k: keyof Pub) => (e: React.ChangeEvent<HTMLInputElement>) => sel && setSel({ ...sel, [k]: e.target.value })
+  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => form && setForm({ ...form, [k]: e.target.value })
   if (!dados) return <Estado erro={erro} recarregar={recarregar} />
   return (
     <div className="listas">
       <ul className="listas__itens">
-        {dados.map((p) => <li key={p.id}><button className="listas__item" aria-current={sel?.id === p.id ? 'true' : undefined} onClick={() => { setSel({ ...p }); setObra('') }}>{p.titulo}</button></li>)}
+        {dados.map((p) => <li key={p.id}><button className="listas__item" aria-current={sel?.id === p.id ? 'true' : undefined} onClick={() => { setSel(p); setForm(paraForm(p)) }}>{p.titulo}</button></li>)}
       </ul>
-      {sel ? (
+      {sel && form ? (
         <form onSubmit={salvar} className="form-grade">
-          <Input rotulo="Título" value={sel.titulo} onChange={set('titulo')} required />
-          <Input rotulo="Edição" value={sel.edicao ?? ''} onChange={set('edicao')} />
-          <Input rotulo="Data da obra (texto livre)" value={sel.data_obra ?? ''} onChange={set('data_obra')} />
-          <Input rotulo="Data no site" type="date" value={sel.data_site ?? ''} onChange={set('data_site')} />
-          <Input rotulo="Conferido em" type="date" value={sel.data_conferencia_fonte ?? ''} onChange={set('data_conferencia_fonte')} />
-          <Input rotulo="URL oficial" type="url" value={sel.url_oficial ?? ''} onChange={set('url_oficial')} />
-          <Input rotulo="Vincular à obra (id)" inputMode="numeric" pattern="[0-9]*" value={obra} onChange={(e) => setObra(e.target.value)} ajuda="Id de outra publicação da mesma obra, para ligar as edições. Em branco: não altera." />
+          <Input rotulo="Título" value={form.titulo} onChange={set('titulo')} required />
+          <Input rotulo="Edição" type="number" min={1} value={form.edicao} onChange={set('edicao')} />
+          <Input rotulo="Data da obra (texto livre)" value={form.data_obra} onChange={set('data_obra')} />
+          <Input rotulo="Data no site" type="date" value={form.data_site} onChange={set('data_site')} />
+          <Input rotulo="Conferido em" type="date" value={form.data_conferencia_fonte} onChange={set('data_conferencia_fonte')} />
+          <Input rotulo="URL oficial" type="url" value={form.url_oficial} onChange={set('url_oficial')} />
+          <Select rotulo="Obra" value={form.obra_id} onChange={set('obra_id')} ajuda="Liga esta publicação às demais edições da mesma obra.">
+            <option value="">{sel.obra ? 'Sem alteração' : 'Sem obra'}</option>
+            {(obras ?? []).map((o) => <option key={o.id} value={o.id}>{o.nome} ({o.publicacoes.map((x) => `ed. ${x.edicao}`).join(', ')})</option>)}
+          </Select>
           <div><Button variante="primario" type="submit">Salvar</Button></div>
         </form>
       ) : <Empty titulo="Escolha uma publicação" texto="Selecione na lista para editar os dados do catálogo." />}

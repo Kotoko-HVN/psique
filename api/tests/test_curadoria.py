@@ -134,3 +134,20 @@ def test_patch_categorias_como_psique_app(engine, url_app, client):
             o.query(m.CategoriaFonte).filter(m.CategoriaFonte.id.in_(ids[2])).delete()
             o.query(m.Usuario).filter_by(id=ids[0]).delete()
             o.commit()
+
+
+def test_patch_parcial_preserva_url_oficial_e_lista_obras(client, fabrica, db):
+    login(client, fabrica.usuario("curador"))
+    obra = fabrica.obra("Manual")
+    p = fabrica.publicacao("Doc", url_oficial="https://exemplo.gov.br/x", obra_id=obra.id, edicao=2)
+    r = client.patch(f"/api/publicacoes/{p.id}", json={"data_conferencia_fonte": "2026-01-02"})
+    assert r.status_code == 200
+    db.refresh(p)
+    assert p.url_oficial == "https://exemplo.gov.br/x" and str(p.data_conferencia_fonte) == "2026-01-02"
+    ficha = client.get("/api/publicacoes").json()
+    f = next(x for x in ficha if x["id"] == p.id)
+    assert f["url_oficial"] and f["edicao"] == 2 and f["obra"] == {"id": obra.id, "nome": "Manual"}
+    o = next(x for x in client.get("/api/obras").json() if x["id"] == obra.id)
+    assert o["publicacoes"] == [{"id": p.id, "titulo": "Doc", "edicao": 2}]
+    login(client, fabrica.usuario("estudante"))
+    assert client.get("/api/obras").status_code == 403
