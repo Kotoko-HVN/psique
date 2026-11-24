@@ -1,12 +1,25 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app import jobs
 from app.config import settings
-from app.routers import admin, auth, busca, publicacoes
+from app.routers import (admin, auth, busca, conta, curadoria, listas, painel, privacidade,
+                         publicacoes)
 
 dev = settings.ambiente != "producao"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    sch = jobs.iniciar(app)
+    yield
+    sch.shutdown(wait=False)
+
+
 app = FastAPI(title="Psique", docs_url="/api/docs" if dev else None, redoc_url=None,
-              openapi_url="/api/openapi.json" if dev else None)
+              openapi_url="/api/openapi.json" if dev else None, lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -22,6 +35,11 @@ app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(busca.router)
 app.include_router(publicacoes.router)
+app.include_router(listas.router)
+app.include_router(conta.router)
+app.include_router(curadoria.router)
+app.include_router(painel.router)
+app.include_router(privacidade.router)
 
 
 @app.get("/api/saude")
