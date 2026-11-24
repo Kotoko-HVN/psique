@@ -1,11 +1,12 @@
 import html
+import re
 import time
 from dataclasses import dataclass, field
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from app.ingest.leis import _LEI
 
-TSQ = "websearch_to_tsquery('pt_unaccent', :q)"
 HEADLINE = "StartSel=\x01, StopSel=\x02, MaxFragments=2, MaxWords=30, MinWords=12"
 
 
@@ -23,8 +24,24 @@ def _destacar(trecho: str) -> str:
     return html.escape(trecho).replace("\x01", "<mark>").replace("\x02", "</mark>")
 
 
-def _condicoes(eixo_id, categoria_id, tipo_id, fonte_id, anteriores, params):
-    c = ["p.busca @@ " + TSQ]
+def _tsquery(q: str, params: dict) -> str | None:
+    """Expressão SQL da tsquery. Números de lei viram (10.216 | 10216) e a palavra "lei" some."""
+    numeros = [int(x.group(1).replace(".", "")) for x in _LEI.finditer(q)]
+    resto = _LEI.sub(" ", q).strip()
+    if not re.search(r"\w", resto):  # sobraram só aspas ou sinais
+        resto = ""
+    partes = []
+    if resto:
+        params["q"] = resto
+        partes.append("websearch_to_tsquery('pt_unaccent', :q)")
+    for i, n in enumerate(dict.fromkeys(numeros)):
+        params[f"lei{i}"] = f"'{n:,}'".replace(",", ".") + f" | '{n}'"
+        partes.append(f"to_tsquery('pt_unaccent', :lei{i})")
+    return "(" + " && ".join(partes) + ")" if partes else None
+
+
+def _condicoes(tsq, eixo_id, categoria_id, tipo_id, fonte_id, anteriores, params):
+    c = ["p.busca @@ " + tsq]
     if not anteriores:
         c += ["p.vigente", "pub.edicao_atual"]
     if eixo_id:  # só classificação confirmada é confiável (RF-N08)
@@ -52,11 +69,11 @@ def buscar(db: Session, q: str, *, pagina=1, por_pagina=20, eixo_id=None, catego
            tipo_id=None, fonte_id=None, anteriores=False) -> ResultadoBusca:
     t0 = time.perf_counter()
     q = q.strip()
-    if not q or db.execute(text(f"SELECT numnode({TSQ})"), {"q": q}).scalar() == 0:
+    params = {"lim": por_pagina, "off": (max(pagina, 1) - 1) * por_pagina, "hl": HEADLINE}
+    TSQ = _tsquery(q, params) if q else None
+    if not TSQ or db.execute(text(f"SELECT numnode({TSQ})"), params).scalar() == 0:
         return ResultadoBusca(aviso="Digite um termo de busca com palavras relevantes.")
-    params = {"q": q, "lim": por_pagina, "off": (max(pagina, 1) - 1) * por_pagina,
-              "hl": HEADLINE}
-    onde = _condicoes(eixo_id, categoria_id, tipo_id, fonte_id, anteriores, params)
+    onde = _condicoes(TSQ, eixo_id, categoria_id, tipo_id, fonte_id, anteriores, params)
 
     grupos = db.execute(text(
         f"SELECT pub.id, pub.titulo, count(*) {_JOIN} WHERE {onde} "

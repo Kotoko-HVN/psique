@@ -96,3 +96,20 @@ def test_busca_exige_login_e_sugestoes(client, db, fabrica, acervo):
     login(client, fabrica.usuario())
     assert client.get("/api/sugestoes", params={"q": "caps"}).json() == [
         {"id": acervo[0].id, "titulo": "Referências para CAPS"}]
+
+
+@pytest.mark.parametrize("q", ["Lei 10.216", "lei 10216", '"Lei 10.216"', "Lei nº 10.216"])
+def test_busca_por_numero_de_lei(db, fabrica, q):
+    v = fabrica.versao(fabrica.publicacao())
+    fabrica.pagina(v, "Conforme a Lei nº 10.216, de 6 de abril de 2001, o cuidado é territorial.",
+                   numero_pdf=1)
+    fabrica.pagina(v, "Esta página cita a lei 10216 sem pontuação.", numero_pdf=2)
+    fabrica.pagina(v, "Outra lei qualquer, sem número relevante.", numero_pdf=3)
+    assert buscar(db, q).total == 2
+
+
+def test_busca_lei_com_outro_termo(db, fabrica):
+    v = fabrica.versao(fabrica.publicacao())
+    fabrica.pagina(v, "A Lei 10.216 e o território.", numero_pdf=1)
+    fabrica.pagina(v, "A Lei 10.216 apenas.", numero_pdf=2)
+    assert buscar(db, "Lei 10.216 território").total == 1
