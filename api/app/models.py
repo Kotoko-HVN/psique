@@ -90,6 +90,7 @@ class EixoTematico(Base):
     __tablename__ = "eixo_tematico"
     id: Mapped[int] = mapped_column(primary_key=True)
     nome: Mapped[str] = mapped_column(Text, unique=True)
+    descricao: Mapped[str | None] = mapped_column(Text)
 
 
 class Municipio(Base):
@@ -124,6 +125,7 @@ class ClassificacaoEixo(Base):
     situacao: Mapped[str] = mapped_column(Text)
     revisado_por: Mapped[int | None] = _fk("usuario.id", nulo=True)
     revisado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Lei(Base):

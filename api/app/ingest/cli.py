@@ -41,7 +41,7 @@ def seed(db: Session, dados: Path = DADOS) -> None:
         for c in e.categorias:
             _obter(db, m.CategoriaFonte, nome=c)
     for eixo in yaml.safe_load((dados / "eixos.yaml").read_text(encoding="utf-8")):
-        _obter(db, m.EixoTematico, nome=eixo["nome"])
+        _obter(db, m.EixoTematico, nome=eixo["nome"]).descricao = eixo.get("descricao")
     with open(dados / "municipios_rs.csv", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
             if not db.query(m.Municipio).filter_by(codigo_ibge=r["codigo_ibge"]).first():
@@ -159,6 +159,39 @@ def ingerir(db: Session, pasta: Path, catalogo: list[EntradaCatalogo],
     return res
 
 
+def sugerir_eixos(db: Session) -> dict:
+    """Pede à IA até 3 eixos por publicação sem classificação confirmada; grava como sugerida."""
+    from app.services import ia_eixos
+
+    eixos = [{"id": e.id, "nome": e.nome, "descricao": e.descricao}
+             for e in db.query(m.EixoTematico).order_by(m.EixoTematico.id)]
+    confirmadas = db.query(m.ClassificacaoEixo.publicacao_id).filter_by(situacao="confirmada")
+    res = {"publicacoes": 0, "sugestoes": 0, "falhas": 0, "exemplo": None}
+    for pub in db.query(m.Publicacao).filter(m.Publicacao.id.not_in(confirmadas)).order_by(
+            m.Publicacao.id).all():
+        textos = db.execute(text(
+            "SELECT p.texto FROM pagina p JOIN versao_arquivo v ON v.id = p.versao_id "
+            "WHERE v.publicacao_id = :p AND v.vigente AND length(btrim(p.texto)) > 0 "
+            "ORDER BY p.numero_pdf LIMIT 8"), {"p": pub.id}).scalars().all()
+        amostra = "\n".join(textos)[:2500]
+        try:
+            ids = ia_eixos.sugerir(pub.titulo, amostra, eixos)
+        except Exception as exc:  # Ollama fora ou lento: segue para a próxima
+            res["falhas"] += 1
+            print(f"falha em {pub.id}: {type(exc).__name__}: {exc}", flush=True)
+            continue
+        res["publicacoes"] += 1
+        for eid in ids:
+            ins = insert(m.ClassificacaoEixo).on_conflict_do_nothing().values(
+                publicacao_id=pub.id, eixo_id=eid, origem="ia", situacao="sugerida")
+            if db.execute(ins).rowcount:
+                res["sugestoes"] += 1
+                res["exemplo"] = res["exemplo"] or f"{pub.titulo} -> eixo {eid}"
+        db.commit()
+        print(f"{pub.id} {pub.titulo[:60]} -> {ids}", flush=True)
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m app.ingest.cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -166,11 +199,21 @@ def main() -> None:
     p = sub.add_parser("ingest")
     p.add_argument("pasta", type=Path)
     p.add_argument("--processos", type=int, default=4)
+    sub.add_parser("sugerir-eixos")
+    pl = sub.add_parser("trazer-lei")
+    pl.add_argument("numero", type=int)
     a = ap.parse_args()
     with Session(create_engine(settings.database_url_owner)) as db:
         if a.cmd == "seed":
             seed(db)
             print("seed ok")
+        elif a.cmd == "sugerir-eixos":
+            print(sugerir_eixos(db))
+        elif a.cmd == "trazer-lei":
+            from app.services import leis_planalto
+            pub = leis_planalto.trazer(db, a.numero)
+            db.commit()
+            print(f"publicação {pub.id}: {pub.titulo}")
         else:
             r = ingerir(db, a.pasta, carregar(DADOS / "catalogo.yaml"), min(a.processos, 4))
             print(f"{r['novos']} novos, {r['versoes']} versões, {r['pulados']} pulados, "
