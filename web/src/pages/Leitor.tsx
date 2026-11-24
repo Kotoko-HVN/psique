@@ -11,12 +11,18 @@ import { Spinner } from '../components/Spinner'
 import { BotaoCitar } from '../components/BotaoCitar'
 import { SalvarTrecho } from '../components/SalvarTrecho'
 import { FaixaVigencia } from '../components/FaixaVigencia'
+import { Badge } from '../components/Badge'
 
 // ?v=2: invalida o worker antigo que ficou em cache (imutável) servido como octet-stream
 GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString() + '?v=2'
 
 type InfoPagina = { numero_pdf: number; numero_impresso: number | null; vigente: boolean; versao_atual_id: number | null; publicacao_id?: number }
-type Ficha = { url_oficial?: string | null; data_conferencia_fonte?: string | null }
+type Ficha = {
+  titulo: string; edicao?: string | null; data_obra?: string | null; eh_edicao_atual: boolean; vigente_versao: number | null
+  url_oficial?: string | null; data_conferencia_fonte?: string | null
+  versoes: { id: number; vigente: boolean; data_coleta?: string | null }[]
+  edicoes: { publicacao_id: number; atual: boolean }[]
+}
 
 const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
 
@@ -121,6 +127,15 @@ export function Leitor() {
     return () => window.removeEventListener('keydown', onKey)
   }, [achar])
 
+  // vigência vem da ficha (não depende da página existir na versão, ex.: /ler/6/99)
+  const versaoAtual = ficha?.versoes.find((v) => v.id === Number(versaoId))
+  const versaoVigente = versaoAtual ? versaoAtual.vigente : info?.vigente
+  const edicaoAtual = ficha?.eh_edicao_atual ?? true
+  const anoDe = (t?: string | null) => t?.match(/\d{4}/)?.[0] ?? null
+  const ano = anoDe(ficha?.data_obra) ?? anoDe(versaoAtual?.data_coleta)
+  const destinoFaixa = versaoVigente === false
+    ? (ficha?.vigente_versao ?? info?.versao_atual_id ? `/ler/${ficha?.vigente_versao ?? info?.versao_atual_id}/${pagina}${q ? `?q=${encodeURIComponent(q)}&` : '?'}pub=${publicacaoId}` : null)
+    : (() => { const e = ficha?.edicoes.find((x) => x.atual); return e ? `/acervo/${e.publicacao_id}` : null })()
   const impressa = info?.numero_impresso != null && info.numero_impresso !== pagina ? ` (impressa ${info.numero_impresso})` : ''
 
   return (
@@ -149,7 +164,14 @@ export function Leitor() {
         <BotaoCitar publicacaoId={publicacaoId} paginaPdf={pagina} pequeno />
         <SalvarTrecho versaoId={Number(versaoId)} paginaPdf={pagina} selecao={selecao} pequeno />
       </header>
-      {info && <FaixaVigencia vigente={info.vigente} versaoAtualId={info.versao_atual_id} pagina={pagina} q={q} />}
+      {ficha && (
+        <div className="leitor__titulo">
+          <strong>{ficha.titulo}</strong>
+          <span className="muted">{[ficha.edicao, ficha.data_obra].filter(Boolean).join(' · ')}</span>
+          {versaoVigente && edicaoAtual ? <Badge variante="vigente" /> : <Badge variante="anterior">{`Anterior${ano ? ` · ${ano}` : ''}`}</Badge>}
+        </div>
+      )}
+      {(versaoVigente === false || !edicaoAtual) && <FaixaVigencia tipo={versaoVigente === false ? 'versao' : 'edicao'} ano={ano} destino={destinoFaixa} />}
 
       <div className="leitor__palco">
         {estado === 'carregando' && <div className="leitor__estado" role="status"><Spinner grande rotulo="Abrindo o PDF" /><div className="sk sk--pagina" aria-hidden="true" /></div>}

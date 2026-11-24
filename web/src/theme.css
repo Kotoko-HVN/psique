@@ -512,6 +512,8 @@ fieldset.campo--grupo legend { padding: 0; margin-bottom: 6px; }
 .conteudo:has(.leitor) { max-width: none; padding: var(--s3); }
 .leitor { display: flex; flex-direction: column; gap: var(--s2); height: calc(100dvh - var(--topbar-h) - var(--s5)); }
 .leitor__barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.leitor__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); font-size: var(--fs-sm); }
+.leitor__titulo strong { font-weight: 500; }
 .leitor__pagina { font-size: var(--fs-sm); padding: 0 var(--s2); }
 .leitor__achar { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--fs-sm); }
 .leitor__espaco { flex: 1; }
