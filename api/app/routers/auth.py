@@ -27,7 +27,7 @@ class Cadastro(BaseModel):
     email: str
     senha: str = Field(min_length=10, max_length=200)
     perfil: Literal["estudante", "profissional"]
-    municipio_id: int | None = None
+    municipio_id: int
 
     @field_validator("email")
     @classmethod
@@ -39,8 +39,8 @@ class Cadastro(BaseModel):
 
 
 class Entrar(BaseModel):
-    email: str
-    senha: str
+    email: str = Field(max_length=254)
+    senha: str = Field(max_length=256)
 
 
 def _publico(u: m.Usuario) -> dict:
@@ -50,7 +50,7 @@ def _publico(u: m.Usuario) -> dict:
 
 @router.post("/auth/cadastro", status_code=201)
 def cadastro(d: Cadastro, db: Session = Depends(get_db)):
-    if d.municipio_id is not None and not db.get(m.Municipio, d.municipio_id):
+    if not db.get(m.Municipio, d.municipio_id):
         raise HTTPException(422, "Município inválido.")
     u = m.Usuario(nome=d.nome.strip(), email=d.email, senha_hash=hash_senha(d.senha),
                   perfil=d.perfil, municipio_id=d.municipio_id)
@@ -67,15 +67,16 @@ def cadastro(d: Cadastro, db: Session = Depends(get_db)):
 def entrar(d: Entrar, request: Request, response: Response, db: Session = Depends(get_db)):
     ip = request.client.host if request.client else "?"
     agora = time.time()
+    for k in [k for k, v in tentativas.items() if not v or agora - v[-1] >= JANELA]:
+        del tentativas[k]  # poda IPs sem falha recente
     recentes = [t for t in tentativas.get(ip, []) if agora - t < JANELA]
     if len(recentes) >= LIMITE:
         raise HTTPException(429, "Muitas tentativas. Aguarde alguns minutos.")
-    tentativas[ip] = recentes + [agora]
     u = db.query(m.Usuario).filter(func.lower(m.Usuario.email) == d.email.strip().lower()).first()
     ok = verificar_senha(u.senha_hash if u else _FALSO, d.senha)
     if not (u and ok and u.ativo):
+        tentativas[ip] = recentes + [agora]  # só falhas contam; sucesso não zera
         raise HTTPException(401, "E-mail ou senha incorretos.")
-    tentativas.pop(ip, None)
     response.set_cookie("psique_sessao", criar_cookie(u.id, u.versao_sessao), max_age=MAX_AGE,
                         httponly=True, secure=True, samesite="lax", path="/")
     return _publico(u)
@@ -96,6 +97,7 @@ def eu(u: m.Usuario = Depends(usuario_atual)):
 def municipios(q: str = "", db: Session = Depends(get_db)):
     consulta = db.query(m.Municipio)
     if q.strip():
+        esc = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         consulta = consulta.filter(func.unaccent(m.Municipio.nome).ilike(
-            func.unaccent(f"%{q.strip()}%")))
+            func.unaccent(f"%{esc}%")))
     return [{"id": x.id, "nome": x.nome} for x in consulta.order_by(m.Municipio.nome).limit(20)]

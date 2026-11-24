@@ -6,7 +6,7 @@ from app.seguranca import criar_cookie, hash_senha, verificar_senha
 from tests.conftest import login
 
 CAD = {"nome": "Ana", "email": "ana@exemplo.org", "senha": "senha-longa-123",
-       "perfil": "estudante"}
+       "perfil": "estudante", "municipio_id": None}
 
 
 @pytest.fixture(autouse=True)
@@ -14,19 +14,29 @@ def _zera_limite():
     auth.tentativas.clear()
 
 
-def test_cadastro_e_login(client, db):
-    assert client.post("/api/auth/cadastro", json=CAD).status_code == 201
+@pytest.fixture
+def cad(db):
+    mun = m.Municipio(nome="Porto Alegre", codigo_ibge="9999990")
+    db.add(mun)
+    db.flush()
+    return {**CAD, "municipio_id": mun.id}
+
+
+def test_cadastro_e_login(client, db, cad):
+    assert client.post("/api/auth/cadastro", json=cad).status_code == 201
     r = client.post("/api/auth/entrar", json={"email": "ANA@exemplo.org", "senha": CAD["senha"]})
     assert r.status_code == 200
     c = r.headers["set-cookie"]
     assert "HttpOnly" in c and "Secure" in c and "SameSite=lax" in c
     assert client.get("/api/auth/eu").json()["email"] == "ana@exemplo.org"
-    assert client.post("/api/auth/cadastro", json=CAD).status_code == 409
+    assert client.post("/api/auth/cadastro", json=cad).status_code == 409
+    assert client.post("/api/auth/cadastro", json={**cad, "email": "b@x.org",
+                                                   "municipio_id": None}).status_code == 422
 
 
-def test_cadastro_nao_aceita_curador(client):
-    assert client.post("/api/auth/cadastro", json={**CAD, "perfil": "curador"}).status_code == 422
-    assert client.post("/api/auth/cadastro", json={**CAD, "senha": "curta"}).status_code == 422
+def test_cadastro_nao_aceita_curador(client, cad):
+    assert client.post("/api/auth/cadastro", json={**cad, "perfil": "curador"}).status_code == 422
+    assert client.post("/api/auth/cadastro", json={**cad, "senha": "curta"}).status_code == 422
 
 
 def test_login_errado_401(client, fabrica):
@@ -45,8 +55,8 @@ def test_estudante_nao_acessa_admin_403(client, fabrica):
     assert client.get("/api/admin/usuarios").status_code == 403
 
 
-def test_post_sem_header_csrf_403(client):
-    r = client.post("/api/auth/cadastro", json=CAD, headers={"X-Requested-With": ""})
+def test_post_sem_header_csrf_403(client, cad):
+    r = client.post("/api/auth/cadastro", json=cad, headers={"X-Requested-With": ""})
     assert r.status_code == 403
 
 
@@ -72,3 +82,30 @@ def test_municipios_e_hash(client, db):
     db.flush()
     assert [x["nome"] for x in client.get("/api/municipios?q=sao leo").json()] == ["São Leopoldo"]
     assert verificar_senha(hash_senha("abc"), "abc") and not verificar_senha(hash_senha("abc"), "abd")
+
+
+def test_sucesso_nao_zera_contador(client, fabrica):
+    u = fabrica.usuario(senha_hash=hash_senha("certa-certa-1"))
+    for _ in range(9):
+        client.post("/api/auth/entrar", json={"email": u.email, "senha": "x"})
+    assert client.post("/api/auth/entrar", json={"email": u.email, "senha": "certa-certa-1"}).status_code == 200
+    assert client.post("/api/auth/entrar", json={"email": u.email, "senha": "x"}).status_code == 401
+    assert client.post("/api/auth/entrar", json={"email": u.email, "senha": "x"}).status_code == 429
+
+
+def test_troca_de_perfil_derruba_sessao_e_patch_vazio_nao(client, fabrica):
+    adm, alvo = fabrica.usuario("admin"), fabrica.usuario("estudante")
+    login(client, adm)
+    assert client.patch(f"/api/admin/usuarios/{alvo.id}", json={}).status_code == 200
+    assert alvo.versao_sessao == 1
+    assert client.patch(f"/api/admin/usuarios/{alvo.id}", json={"perfil": "curador"}).status_code == 200
+    assert alvo.versao_sessao == 2
+
+
+def test_admin_nao_se_rebaixa_e_csrf_no_patch(client, fabrica):
+    adm = fabrica.usuario("admin")
+    login(client, adm)
+    assert client.patch(f"/api/admin/usuarios/{adm.id}", json={"ativo": False}).status_code == 400
+    r = client.patch(f"/api/admin/usuarios/{adm.id}", json={"ativo": True},
+                     headers={"X-Requested-With": ""})
+    assert r.status_code == 403

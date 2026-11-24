@@ -35,10 +35,12 @@ def alterar(uid: int, d: Alteracao, db: Session = Depends(get_db),
         raise HTTPException(404, "Usuário não encontrado.")
     if u.id == adm.id and (d.ativo is False or (d.perfil and d.perfil != "admin")):
         raise HTTPException(400, "O administrador não pode se rebaixar ou desativar.")
+    mudou = (d.perfil is not None and d.perfil != u.perfil) or         (d.ativo is not None and d.ativo != u.ativo)
     if d.perfil is not None:
         u.perfil = d.perfil
     if d.ativo is not None:
         u.ativo = d.ativo
-    u.versao_sessao += 1  # derruba as sessões abertas
+    if mudou:
+        u.versao_sessao += 1  # derruba as sessões abertas
     db.commit()
     return _linha(u)
