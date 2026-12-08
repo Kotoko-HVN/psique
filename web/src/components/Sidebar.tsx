@@ -18,9 +18,9 @@ export function Sidebar({ aberta, alternar, movelAberta, fecharMovel }: Props) {
 
   return (
     <aside className={`menulat${aberta ? ' menulat--aberta' : ''}${movelAberta ? ' menulat--movel' : ''}`} id="menulat" aria-label="Navegação principal">
-      <Link to="/busca" className="menulat__marca" aria-label="Psique, ir para a busca">
+      <Link to="/busca" className="menulat__marca" aria-label="Nous, ir para a busca">
         <img src="/psique.svg" alt="" />
-        <span className="menulat__rotulo">Psique</span>
+        <span className="menulat__rotulo">Nous</span>
       </Link>
       <nav className="menulat__nav">{navDoPerfil(usuario.perfil).map(item)}</nav>
       <div className="menulat__rodape">

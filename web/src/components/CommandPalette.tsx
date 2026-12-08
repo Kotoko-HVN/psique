@@ -104,7 +104,7 @@ export function CommandPalette({ fechar }: { fechar: () => void }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Título da publicação, ou uma página do Psique"
+            placeholder="Título da publicação, ou uma página do Nous"
             role="combobox"
             aria-expanded={opcoes.length > 0}
             aria-controls={listaId}

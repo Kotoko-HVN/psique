@@ -1,4 +1,4 @@
-# Psique
+# Nous
 
 Portal de consulta ao acervo de Referências Técnicas do CREPOP (Conselho Federal de Psicologia): busca por palavra nas 41 publicações, com a página exata para citar, edições e versões preservadas, e privacidade por padrão. Projeto integrador de Banco de Dados (EC4, SETREM 2026-2) com a Psicologia.
 

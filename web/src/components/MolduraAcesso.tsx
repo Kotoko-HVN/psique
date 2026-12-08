@@ -10,7 +10,7 @@ export function MolduraAcesso({ children }: { children: ReactNode }) {
       <section className="acesso__marca">
         <div className="acesso__logo">
           <img src="/psique.svg" alt="" />
-          Psique
+          Nous
         </div>
         <div className="acesso__frase">
           <h1>A frase certa, na página exata.</h1>

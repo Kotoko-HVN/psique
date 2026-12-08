@@ -1,24 +1,26 @@
-/* Psique — tema dark âmbar. Tokens primeiro; componentes usam só tokens. */
+/* Nous — tema grafite e lilás. */
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 @import '@fontsource/jetbrains-mono/latin-400.css';
 @import '@fontsource/jetbrains-mono/latin-500.css';
 
 :root {
-  /* cores (fixas pelo plano) */
-  --bg: #0c0b09;
-  --surface: #161411;
-  --surface-2: #1d1a16;      /* hover, campos */
-  --border: #26231e;
-  --border-strong: #3a352d;
-  --text: #ece6dc;
-  --text-2: #9a9184;
-  --text-3: #7a7266;         /* só para itens decorativos/desabilitados */
-  --accent: #f5b14c;
-  --accent-ink: #1a1206;     /* texto sobre âmbar */
-  --accent-soft: rgba(245, 177, 76, 0.12);
-  --mark-bg: rgba(245, 177, 76, 0.22);
+  /* cores */
+  --bg: #101014;
+  --surface: #19191f;
+  --surface-2: #22222b;      /* hover, campos */
+  --border: #2e2e38;
+  --border-strong: #696978;
+  --text: #f5f4fa;
+  --text-2: #b8b6c5;
+  --text-3: #9694a5;         /* só para itens decorativos/desabilitados */
+  --accent: #c9b5ff;
+  --accent-hover: #dacdff;
+  --accent-ink: #211437;     /* texto sobre lilás */
+  --accent-soft: rgba(201, 181, 255, 0.12);
+  --mark-bg: rgba(201, 181, 255, 0.22);
   --ok: #a3c49a;
   --ok-soft: rgba(163, 196, 154, 0.1);
   --danger: #ec8a78;
@@ -80,6 +82,7 @@ body {
 #root { min-height: 100%; }
 
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+h1 { font-weight: 700; letter-spacing: -0.025em; }
 p { margin: 0; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -121,7 +124,7 @@ mark {
 .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn--primario { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn--primario:hover { background: #f8c06a; border-color: #f8c06a; }
+.btn--primario:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn--sutil { background: transparent; border-color: transparent; color: var(--text-2); }
 .btn--sutil:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
 .btn--perigo { color: var(--danger); }
@@ -183,7 +186,7 @@ mark {
 .badge--anterior { color: var(--text-2); }
 .badge--ia { border-style: dashed; color: var(--text-2); }
 .badge--curador { background: var(--text); border-color: var(--text); color: var(--bg); }
-.badge--destaque { color: var(--accent); border-color: rgba(245, 177, 76, 0.4); background: var(--accent-soft); }
+.badge--destaque { color: var(--accent); border-color: rgba(201, 181, 255, 0.4); background: var(--accent-soft); }
 
 /* ---------- Card ---------- */
 .card {
@@ -290,7 +293,7 @@ mark {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: var(--s4);
   height: var(--topbar-h); padding: 0 var(--s5);
-  background: rgba(12, 11, 9, 0.85); backdrop-filter: blur(8px);
+  background: rgba(16, 16, 20, 0.85); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
 .topo__busca {
@@ -315,7 +318,7 @@ mark {
 /* ---------- CommandPalette ---------- */
 .paleta-fundo {
   position: fixed; inset: 0; z-index: 50;
-  background: rgba(6, 5, 4, 0.7);
+  background: rgba(8, 8, 12, 0.7);
   display: flex; justify-content: center; align-items: flex-start;
   padding: 12vh var(--s4) var(--s4);
   animation: aparecer var(--t-fast) var(--ease);
@@ -457,7 +460,7 @@ mark {
   }
   .menulat .menulat__rotulo { opacity: 1; }
   .menulat--movel { transform: none; }
-  .menulat-fundo { position: fixed; inset: 0; z-index: 39; background: rgba(6, 5, 4, 0.6); animation: aparecer var(--t-fast) var(--ease); }
+  .menulat-fundo { position: fixed; inset: 0; z-index: 39; background: rgba(8, 8, 12, 0.6); animation: aparecer var(--t-fast) var(--ease); }
   .menulat__alternar { display: none; }
   .topo { padding: 0 var(--s4); gap: var(--s2); }
   .topo__menu { display: inline-flex; }
@@ -523,8 +526,8 @@ fieldset.campo--grupo legend { padding: 0; margin-bottom: 6px; }
 .leitor__caixa .pdfViewer { --pdf-bg: var(--surface); }
 .pdfViewer .page { border: 0; margin: var(--s3) auto; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.6); }
 .pdfViewer .textLayer .highlight { background-color: var(--mark-bg); border-radius: 2px; }
-.pdfViewer .textLayer .highlight.selected { background-color: rgba(245, 177, 76, 0.6); outline: 2px solid var(--accent); }
-.pdfViewer .textLayer ::selection { background: rgba(245, 177, 76, 0.45); }
+.pdfViewer .textLayer .highlight.selected { background-color: rgba(201, 181, 255, 0.6); outline: 2px solid var(--accent); }
+.pdfViewer .textLayer ::selection { background: rgba(201, 181, 255, 0.45); }
 
 @media (max-width: 860px) {
   .busca__corpo { grid-template-columns: minmax(0, 1fr); }

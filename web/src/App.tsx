@@ -43,7 +43,7 @@ export function App() {
         <Route path="/painel" element={<Protegida perfis={perfisDa('/painel')}><Painel /></Protegida>} />
         <Route path="/privacidade" element={<Protegida perfis={perfisDa('/privacidade')}><Privacidade /></Protegida>} />
         <Route path="/admin" element={<Protegida perfis={perfisDa('/admin')}><Admin /></Protegida>} />
-        <Route path="*" element={<Empty titulo="Página não encontrada" texto="O endereço não existe no Psique. Use o menu ao lado ou Ctrl K para ir a outra tela." />} />
+        <Route path="*" element={<Empty titulo="Página não encontrada" texto="O endereço não existe no Nous. Use o menu ao lado ou Ctrl K para ir a outra tela." />} />
       </Route>
     </Routes>
   )

@@ -83,7 +83,7 @@ export function Protegida({ perfis, children }: { perfis?: Perfil[]; children: R
       <Empty
         icone={<ShieldOff size={18} strokeWidth={1.5} />}
         titulo="Esta área não faz parte do seu perfil"
-        texto="Se você precisa deste acesso, peça à administração do Psique para ajustar seu perfil."
+        texto="Se você precisa deste acesso, peça à administração do Nous para ajustar seu perfil."
       />
     )
   }
