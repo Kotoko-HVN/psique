@@ -1,10 +1,11 @@
-fastapi==0.115.6
+fastapi==0.165.2
+starlette==1.10.0  # >=0.49.1 corrige CVE-2025-62727
 uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
 alembic==1.14.0
 psycopg[binary]==3.2.3
 pydantic-settings==2.7.0
-PyMuPDF==1.26.4
+PyMuPDF==1.28.2
 PyYAML==6.0.2
 argon2-cffi==23.1.0
 itsdangerous==2.2.0

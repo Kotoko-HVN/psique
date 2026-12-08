@@ -80,11 +80,15 @@ def test_parcialmente_igual_exige_confirmacao(client, curador):
 
 def test_ia_alerta_e_tolera_resposta_ruim(client, curador, monkeypatch):
     sha = analisar(client, pdf(TEXTO)).json()["sha"]
-    respostas = iter([json.dumps({"condiz": False, "titulo_detectado": "Outro", "motivo": "x"}),
-                      "não é json", json.dumps({"condiz": "sim"})])
-    monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Response(
-        200, json={"response": next(respostas)}, request=httpx.Request("POST", url)))
-    corpo = {"titulo": "Título qualquer"}
+    respostas = iter([json.dumps({"titulo": "Políticas de esporte"}),
+                      "não é json", json.dumps({"titulo": 7})])
+
+    def falso(url, **kw):
+        assert "Atendimento no CAPS" not in kw["json"]["prompt"]  # a IA não vê o título digitado
+        return httpx.Response(200, json={"response": next(respostas)},
+                              request=httpx.Request("POST", url))
+    monkeypatch.setattr(httpx, "post", falso)
+    corpo = {"titulo": "Atendimento no CAPS"}
     assert client.post(f"{BASE}/{sha}/ia", json=corpo).json()["condiz"] is False
     assert client.post(f"{BASE}/{sha}/ia", json=corpo).json()["condiz"] is None
     assert client.post(f"{BASE}/{sha}/ia", json=corpo).json()["condiz"] is None
@@ -94,3 +98,10 @@ def test_ia_alerta_e_tolera_resposta_ruim(client, curador, monkeypatch):
 def test_trechos_ignora_acento_e_caixa():
     assert upload.trechos(["A Atenção à Saúde é um direito"]) == upload.trechos(
         ["a atencao a saude e um direito"])
+
+
+def test_titulos_batem_pelas_palavras_distintivas():
+    base = "Referências técnicas para atuação de psicólogas(os) "
+    assert upload.titulos_batem(base + "no CAPS", base + "no Centro de Atenção Psicossocial (CAPS)")
+    assert upload.titulos_batem(base + "em políticas de esporte", base + "no CAPS") is False
+    assert upload.titulos_batem(base, base) is None

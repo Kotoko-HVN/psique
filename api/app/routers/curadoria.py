@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -26,7 +26,7 @@ class ClassificacaoIn(BaseModel):
 
 class PublicacaoIn(BaseModel):
     titulo: str | None = None
-    url_oficial: str | None = None
+    url_oficial: str | None = Field(None, max_length=500, pattern=r"^https?://")
     data_site: date | None = None
     data_obra: str | None = None
     data_conferencia_fonte: date | None = None
