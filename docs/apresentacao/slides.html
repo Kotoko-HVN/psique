@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Psique — apresentação do projeto</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+:root { --bg:#0c0b09; --sf:#161411; --bd:#3a352d; --tx:#ece6dc; --t2:#a89f91; --ac:#f5b14c; --ok:#a3c49a; --no:#ec8a78; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { background: var(--bg); color: var(--tx); font: 19px/1.5 Inter, 'Segoe UI', system-ui, sans-serif; }
+section { width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden; page-break-after: always;
+  background: radial-gradient(900px 500px at 100% 0%, rgba(245,177,76,.09), transparent 60%), var(--bg); }
+section::after { content: attr(data-n); position: absolute; right: 40px; bottom: 24px; color: #7a7266; font: 13px Consolas, monospace; }
+.k { color: var(--ac); font: 600 14px Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 10px; }
+h1 { font-size: 112px; line-height: 1; letter-spacing: -.04em; }
+h2 { font-size: 40px; line-height: 1.15; letter-spacing: -.02em; margin-bottom: 30px; max-width: 1000px; }
+h3 { font-size: 20px; color: var(--ac); margin-bottom: 8px; }
+p.l { font-size: 25px; color: var(--t2); max-width: 900px; }
+ul { list-style: none; } li { padding-left: 24px; position: relative; margin-bottom: 11px; }
+li::before { content: ''; position: absolute; left: 0; top: .62em; width: 9px; height: 9px; border-radius: 50%; background: var(--ac); }
+.g { display: grid; gap: 18px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3,1fr); } .g4 { grid-template-columns: repeat(4,1fr); }
+.c { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; padding: 20px 22px; font-size: 17px; }
+.c p, .c li { color: var(--t2); } .c li { margin-bottom: 6px; }
+.num b { display: block; font-size: 52px; color: var(--ac); line-height: 1.1; letter-spacing: -.03em; } .num { color: var(--t2); }
+table { width: 100%; border-collapse: collapse; font-size: 17px; } td, th { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--bd); vertical-align: top; }
+th { color: var(--ac); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
+code { font: .9em Consolas, monospace; color: var(--ac); }
+.ok { color: var(--ok); } .no { color: var(--no); } .m { color: var(--t2); }
+svg text { fill: var(--tx); font: 600 16px Inter, 'Segoe UI', sans-serif; } svg .s { fill: var(--t2); font: 13px Consolas, monospace; }
+svg rect { fill: var(--sf); stroke: var(--bd); stroke-width: 1.5; } svg rect.hi { stroke: var(--ac); } svg path { stroke: var(--ac); stroke-width: 1.8; fill: none; marker-end: url(#s); } svg path.d { stroke-dasharray: 6 5; }
+.shot { border: 1px solid var(--bd); border-radius: 12px; display: block; width: 100%; height: 470px; object-fit: cover; object-position: top; }
+.cap { color: var(--t2); font-size: 15px; margin-top: 10px; }
+.passos { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; counter-reset: p; }
+.passos .c::before { counter-increment: p; content: counter(p); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ac); color: #1a1206; font-weight: 700; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<section data-n="1" style="display:flex;flex-direction:column;justify-content:center">
+  <div class="k">Projeto integrador · Banco de Dados · EC4 SETREM 2026-2</div>
+  <img src="../../web/public/psique.svg" alt="" style="width:96px;height:96px;margin:14px 0 8px">
+  <h1>Psique</h1>
+  <p class="l" style="margin-top:22px">O acervo de Referências Técnicas do CREPOP pesquisável por palavra, com a página exata para citar.</p>
+  <p class="m" style="margin-top:44px">Kerlon Ribeiro · psique.kerlonr.com.br</p>
+</section>
+
+<section data-n="2">
+  <div class="k">O problema</div>
+  <h2>Achar uma frase em milhares de páginas era trabalho manual</h2>
+  <div class="g g3">
+    <div class="c"><h3>Documentos longos</h3><p>De 24 a 336 páginas cada. Para saber o que a referência diz sobre sigilo, baixa-se o PDF e procura-se à mão.</p></div>
+    <div class="c"><h3>Edições convivendo</h3><p>Há duas referências do CAPS (2013 e 2022) e duas de Povos Indígenas. Citar a edição errada é fácil.</p></div>
+    <div class="c"><h3>Dado sensível</h3><p>O que uma psicóloga pesquisa pode identificar um caso. Histórico de busca precisa de regra.</p></div>
+  </div>
+  <p class="l" style="margin-top:44px">O Psique organiza, pesquisa e devolve a <span style="color:var(--ac)">página exata</span>, com o endereço oficial sempre à vista.</p>
+</section>
+
+<section data-n="3">
+  <div class="k">Em números</div>
+  <h2>Acervo real, rodando em produção</h2>
+  <div class="g g3">
+    <div class="c num"><b>42</b>publicações no acervo</div>
+    <div class="c num"><b>5.686</b>páginas indexadas</div>
+    <div class="c num"><b>34 ms</b>mediana de busca (p95: 126 ms; requisito: 2 s)</div>
+    <div class="c num"><b>735</b>citações de lei detectadas, de 182 leis</div>
+    <div class="c num"><b>498</b>municípios do RS cadastrados</div>
+    <div class="c num"><b>23</b>requisitos do núcleo rastreados até código e teste</div>
+  </div>
+</section>
+
+<section data-n="4">
+  <div class="k">Perfis</div>
+  <h2>Cada perfil vê o que precisa, e só isso</h2>
+  <table>
+    <tr><th>Perfil</th><th>Precisa</th><th>O Psique entrega</th></tr>
+    <tr><td>Profissional</td><td class="m">frase, página, edição certa</td><td>busca por página, citação ABNT, aviso "não vigente"</td></tr>
+    <tr><td>Estudante</td><td class="m">guardar trechos</td><td>listas de leitura com etiquetas, sem anotação livre</td></tr>
+    <tr><td>Curador</td><td class="m">classificar e publicar</td><td>sugestões da IA, catálogo, leis pendentes, <b style="color:var(--ac)">upload de PDF</b></td></tr>
+    <tr><td>Gestor</td><td class="m">provar o uso</td><td>painel só com números agregados</td></tr>
+    <tr><td>Encarregado (LGPD)</td><td class="m">proteger o titular</td><td>registro bruto com log de acesso, guarda de 90 dias</td></tr>
+    <tr><td>Admin</td><td class="m">gerir contas</td><td>usuários e perfis</td></tr>
+  </table>
+</section>
+
+<section data-n="5">
+  <div class="k">Arquitetura</div>
+  <h2>Docker Compose num servidor caseiro, sem porta aberta no roteador</h2>
+  <svg viewBox="0 0 1136 470" width="1136" height="470">
+    <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#f5b14c"/></marker></defs>
+    <g transform="translate(0,150)"><rect width="150" height="80" rx="12"/><text x="75" y="36" text-anchor="middle">Navegador</text><text class="s" x="75" y="58" text-anchor="middle">React SPA</text></g>
+    <g transform="translate(205,150)"><rect width="150" height="80" rx="12"/><text x="75" y="36" text-anchor="middle">Cloudflare</text><text class="s" x="75" y="58" text-anchor="middle">HTTPS + túnel</text></g>
+    <g transform="translate(410,150)"><rect width="150" height="80" rx="12" class="hi"/><text x="75" y="36" text-anchor="middle">web</text><text class="s" x="75" y="58" text-anchor="middle">nginx + CSP</text></g>
+    <g transform="translate(615,150)"><rect width="170" height="80" rx="12" class="hi"/><text x="85" y="36" text-anchor="middle">api</text><text class="s" x="85" y="58" text-anchor="middle">FastAPI :8010</text></g>
+    <g transform="translate(900,150)"><rect width="230" height="80" rx="12" class="hi"/><text x="115" y="36" text-anchor="middle">db · PostgreSQL 16</text><text class="s" x="115" y="58" text-anchor="middle">busca pt_unaccent + GIN</text></g>
+    <path d="M150 190 H202"/><path d="M355 190 H407"/><path d="M560 190 H612"/><path d="M785 190 H897"/>
+    <g transform="translate(575,330)"><rect width="250" height="80" rx="12"/><text x="125" y="36" text-anchor="middle">Ollama (no host)</text><text class="s" x="125" y="58" text-anchor="middle">qwen2.5:3b, IA local</text></g>
+    <g transform="translate(575,0)"><rect width="250" height="80" rx="12"/><text x="125" y="36" text-anchor="middle">/versoes</text><text class="s" x="125" y="58" text-anchor="middle">PDFs por SHA-256, imutáveis</text></g>
+    <g transform="translate(900,0)"><rect width="230" height="80" rx="12"/><text x="115" y="36" text-anchor="middle">migrate · cli</text><text class="s" x="115" y="58" text-anchor="middle">Alembic e ingestão</text></g>
+    <g transform="translate(900,330)"><rect width="230" height="80" rx="12"/><text x="115" y="36" text-anchor="middle">backup</text><text class="s" x="115" y="58" text-anchor="middle">pg_dump diário, 14 dias</text></g>
+    <path class="d" d="M700 230 V327"/><path d="M700 150 V83"/><path d="M1015 80 V147"/><path d="M1015 330 V233"/>
+    <text class="s" x="0" y="450">Só o web publica porta, e apenas em 127.0.0.1. Cada serviço tem limite de CPU e memória.</text>
+  </svg>
+</section>
+
+<section data-n="6">
+  <div class="k">Ferramentas</div>
+  <h2>A stack e o motivo de cada peça</h2>
+  <div class="g g3">
+    <div class="c"><h3>PostgreSQL 16</h3><p>Busca em texto completo nativa. Sem Elasticsearch para operar.</p></div>
+    <div class="c"><h3>FastAPI · SQLAlchemy 2 · Alembic</h3><p>Validação com Pydantic e migrações versionadas, em Python 3.12.</p></div>
+    <div class="c"><h3>React 18 · Vite · TypeScript</h3><p>Rotas por perfil, atalho Ctrl K, leitor carregado sob demanda.</p></div>
+    <div class="c"><h3>pdf.js · PyMuPDF</h3><p>Leitura no navegador com destaque; extração de texto no servidor.</p></div>
+    <div class="c"><h3>Docker Compose · nginx · cloudflared</h3><p>Sobe do zero com um comando; publica sem abrir porta.</p></div>
+    <div class="c"><h3>Ollama</h3><p>IA no próprio servidor: sem custo e sem mandar dado para fora.</p></div>
+  </div>
+</section>
+
+<section data-n="7">
+  <div class="k">Banco de dados</div>
+  <h2>As regras moram no banco, não só no código</h2>
+  <div class="g g2">
+    <div class="c"><h3>Modelo</h3><p style="font:15px/2 Consolas,monospace;color:var(--tx)">obra 1—N publicacao 1—N versao_arquivo 1—N pagina<br>publicacao N—N eixo_tematico (classificacao_eixo)<br>pagina N—N lei (citacao_lei)<br>usuario 1—N lista_leitura 1—N trecho_salvo<br>usuario 1—N registro_consulta</p></div>
+    <div class="c"><h3>Garantias</h3><ul>
+      <li>Trigger impede apagar versão de PDF</li>
+      <li>Índice parcial: uma versão vigente por publicação</li>
+      <li>Coluna <code>busca</code> gerada, com índice GIN</li>
+      <li>Dois papéis: a API não faz DDL nem apaga acervo</li>
+      <li><code>hash_sha256</code> único: mesmo arquivo não entra duas vezes</li>
+    </ul></div>
+  </div>
+</section>
+
+<section data-n="8">
+  <div class="k">A busca</div>
+  <h2>Palavra, frase entre aspas, exclusão: resultado com página e trecho</h2>
+  <img class="shot" src="img/busca.png" alt="Tela de busca com resultados">
+</section>
+
+<section data-n="9">
+  <div class="k">Leitor</div>
+  <h2>Abre o PDF na página certa, com citação pronta</h2>
+  <img class="shot" src="img/leitor.png" alt="Leitor de PDF">
+</section>
+
+<section data-n="10">
+  <div class="k">Novidade · upload de PDF</div>
+  <h2>Publicar pelo site sem duplicar nem trocar o conteúdo</h2>
+  <div class="passos">
+    <div class="c"><h3>Arquivo</h3><p>Só curador e admin. Até 40 MB e 1500 páginas. O envio fica em quarentena.</p></div>
+    <div class="c"><h3>Duplicado</h3><p>SHA-256 igual ou 90% do texto igual: <span class="no">bloqueia</span>. De 50% a 90%: exige confirmação.</p></div>
+    <div class="c"><h3>IA</h3><p>Lê o título dentro do PDF; o código compara com o digitado. Se divergir: <span class="no">alerta</span>.</p></div>
+    <div class="c"><h3>Publicação</h3><p>O servidor refaz as checagens e só então grava versão, páginas e leis citadas.</p></div>
+  </div>
+  <p class="m" style="margin-top:36px">Similaridade = sequências de 5 palavras em comum. Pega o mesmo texto salvo em outro arquivo, que o hash não pega. Comparar com o acervo inteiro leva cerca de 2 s.</p>
+</section>
+
+<section data-n="11">
+  <div class="k">Upload · na prática</div>
+  <h2>Duplicado barrado e título trocado denunciado</h2>
+  <div class="g g2">
+    <div><img class="shot" style="object-view-box: inset(60px 582px 0 224px)" src="img/duplicado.png" alt="Upload bloqueado por duplicidade"><p class="cap">PDF que já está no acervo</p></div>
+    <div><img class="shot" style="object-view-box: inset(60px 582px 0 224px)" src="img/ia.png" alt="Alerta da IA"><p class="cap">Título que não é o do documento</p></div>
+  </div>
+</section>
+
+<section data-n="12">
+  <div class="k">O que o teste ensinou</div>
+  <h2>Perguntar "condiz?" à IA não funciona. Pedir para ela ler, sim.</h2>
+  <table>
+    <tr><th>Medido no servidor (qwen2.5:3b, 2 threads de CPU)</th><th>1ª versão: "condiz?"</th><th>2ª versão: "qual é o título?"</th></tr>
+    <tr><td>Acertos em 8 casos reais</td><td class="no">4 de 8: disse "sim" para tudo</td><td class="ok">7 de 8</td></tr>
+    <tr><td>Primeira resposta</td><td class="no">67 a 87 s</td><td class="ok">27 a 40 s</td></tr>
+    <tr><td>Repetindo o mesmo documento</td><td class="m">70 s</td><td class="ok">5 a 8 s</td></tr>
+  </table>
+  <p class="l" style="margin-top:34px">O único erro: CAPS 2013 contra CAPS 2022, o mesmo assunto em edições diferentes. Para edição, quem decide é o curador.</p>
+  <p class="m" style="margin-top:18px">Lição: modelo pequeno extrai bem e julga mal. A decisão fica no código, e a IA nunca bloqueia nem publica sozinha.</p>
+</section>
+
+<section data-n="13">
+  <div class="k">Segurança · o que já protege</div>
+  <h2>Auditoria: nenhum achado crítico nem alto</h2>
+  <div class="g g2">
+    <div class="c"><ul>
+      <li>argon2id e cookie assinado, revogável, <code>HttpOnly</code> + <code>Secure</code></li>
+      <li>CSRF por cabeçalho e checagem de <code>Origin</code></li>
+      <li>Autorização por perfil em toda rota sensível</li>
+      <li>SQL sempre parametrizado</li>
+    </ul></div>
+    <div class="c"><ul>
+      <li>CSP sem script inline, HSTS, <code>nosniff</code></li>
+      <li>Banco com menor privilégio</li>
+      <li>Sem porta pública: só o túnel</li>
+      <li>LGPD: prazo de 90 dias, anonimização, k-anonimato</li>
+    </ul></div>
+  </div>
+</section>
+
+<section data-n="14">
+  <div class="k">Segurança · o que a auditoria achou</div>
+  <h2>3 médios: 2 corrigidos agora, 1 pendente no servidor</h2>
+  <table>
+    <tr><th>Achado</th><th>Risco</th><th>Situação</th></tr>
+    <tr><td>Starlette com CVE-2025-62727</td><td class="m">travar a API ao pedir um PDF</td><td class="ok">corrigido (1.10.0)</td></tr>
+    <tr><td>PyMuPDF com falhas de memória no MuPDF</td><td class="m">PDF malicioso no upload</td><td class="ok">atualizado (1.28.2)</td></tr>
+    <tr><td>Ollama aberto na rede local, sem senha</td><td class="m">outra máquina usar ou trocar o modelo</td><td class="no">pendente: ajuste no host</td></tr>
+    <tr><td>URL oficial sem validação na curadoria</td><td class="m">link malicioso</td><td class="ok">corrigido</td></tr>
+    <tr><td>Upload bufferizado antes do login</td><td class="m">gasto de disco e banda</td><td class="ok">corrigido</td></tr>
+    <tr><td>Rate limit, registro via GET, auditoria de perfis, exclusão de conta</td><td class="m">baixo</td><td class="m">próximos passos</td></tr>
+  </table>
+</section>
+
+<section data-n="15">
+  <div class="k">Qualidade e operação</div>
+  <h2>Testado contra Postgres de verdade e publicado com um comando</h2>
+  <div class="g g3">
+    <div class="c num"><b>98</b>testes automatizados, com permissões por perfil</div>
+    <div class="c"><h3>Deploy</h3><p><code>bash scripts/deploy.sh</code> envia, reconstrói e roda o teste de fumaça.</p></div>
+    <div class="c"><h3>Operação</h3><p>Backup diário do banco, vigia de carga e limites por container.</p></div>
+  </div>
+</section>
+
+<section data-n="16">
+  <div class="k">Como foi desenvolvido</div>
+  <h2>Modelo barato orquestra, modelo forte só pensa</h2>
+  <table>
+    <tr><th>Papel</th><th>Modelo</th><th>Faz</th></tr>
+    <tr><td>Orquestrador</td><td><code>Haiku / Sonnet</code></td><td class="m">recebe o pedido, delega, commita</td></tr>
+    <tr><td>Arquiteto</td><td><code>Opus</code></td><td class="m">plano, revisão e a auditoria de segurança</td></tr>
+    <tr><td>Dev</td><td><code>Sonnet</code></td><td class="m">código e testes importantes</td></tr>
+    <tr><td>Ajudante</td><td><code>Haiku</code></td><td class="m">buscar código, docs, tarefas mecânicas</td></tr>
+  </table>
+  <p class="m" style="margin-top:28px">Regras em <code>CLAUDE.md</code> e <code>.claude/agents/</code>, orquestração no Maestri. O gasto caro fica só onde há decisão.</p>
+</section>
+
+<section data-n="17">
+  <div class="k">Próximos passos</div>
+  <h2>O que vem depois</h2>
+  <ul style="font-size:24px">
+    <li>Restringir o Ollama à rede do Docker</li>
+    <li>Upload de versão nova e de edição de uma publicação existente</li>
+    <li>Exclusão de conta e exportação de dados (LGPD, art. 18)</li>
+    <li>Limite de login por conta e trilha de mudanças de perfil</li>
+    <li>Extração de PDF em processo isolado</li>
+  </ul>
+</section>
+
+<section data-n="18" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+  <img src="../../web/public/psique.svg" alt="" style="width:110px;height:110px">
+  <h2 style="font-size:72px;margin:20px 0 10px">Obrigado!</h2>
+  <p class="l">psique.kerlonr.com.br</p>
+</section>
+</body>
+</html>

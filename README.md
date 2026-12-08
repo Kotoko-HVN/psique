@@ -22,6 +22,8 @@ Passo a passo para usar o site e para operar o servidor, com os comandos prontos
 | [07-deploy-e-seguranca](docs/07-deploy-e-seguranca.md) | Subir do zero, segredos, túnel, camadas de segurança, limites |
 | [08-testes](docs/08-testes.md) | O que cada teste cobre, como rodar, desempenho |
 | [09-rastreabilidade](docs/09-rastreabilidade.md) | Requisito, tabela, código e teste dos 23 requisitos |
+| [10-auditoria-seguranca](docs/10-auditoria-seguranca.md) | Achados de segurança por severidade e correções |
+| [Apresentação](docs/apresentacao/Psique-apresentacao.pdf) | Slides do projeto (fonte em `docs/apresentacao/slides.html`) |
 
 ## Stack
 
