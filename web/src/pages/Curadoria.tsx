@@ -6,8 +6,9 @@ import { Button, Input, Select } from '../components/ui'
 import { Empty } from '../components/Empty'
 import { Spinner } from '../components/Spinner'
 import { useToast } from '../components/Toast'
+import { EnviarPdf } from '../components/EnviarPdf'
 
-const ABAS = ['Sugestões da IA', 'Eixos', 'Catálogo', 'Leis pendentes'] as const
+const ABAS = ['Sugestões da IA', 'Eixos', 'Catálogo', 'Leis pendentes', 'Enviar PDF'] as const
 
 /** Carrega uma lista da API com estados de carregando/erro. */
 function useLista<T>(caminho: string) {
@@ -35,7 +36,7 @@ export function Curadoria() {
         {ABAS.map((a) => <button key={a} role="tab" id={`aba-${a}`} aria-selected={a === aba} aria-controls="painel-aba" className="abas__aba" onClick={() => setAba(a)}>{a}</button>)}
       </div>
       <div role="tabpanel" id="painel-aba" aria-labelledby={`aba-${aba}`}>
-        {aba === ABAS[0] ? <Sugestoes /> : aba === ABAS[1] ? <Eixos /> : aba === ABAS[2] ? <Catalogo /> : <Leis />}
+        {aba === ABAS[0] ? <Sugestoes /> : aba === ABAS[1] ? <Eixos /> : aba === ABAS[2] ? <Catalogo /> : aba === ABAS[3] ? <Leis /> : <EnviarPdf />}
       </div>
     </div>
   )

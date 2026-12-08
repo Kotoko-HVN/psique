@@ -47,7 +47,7 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       OLLAMA_MODELO: ${OLLAMA_MODELO:-qwen2.5:3b}
     volumes:
-      - ./dados/versoes:/versoes:ro
+      - ./dados/versoes:/versoes   # escrita: upload pelo site
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

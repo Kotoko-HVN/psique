@@ -7,7 +7,8 @@ from fastapi.responses import JSONResponse
 from app import jobs
 from app.config import settings
 from app.routers import (admin, auth, busca, conta, curadoria, listas, painel, privacidade,
-                         publicacoes)
+                         publicacoes,
+                         upload)
 
 dev = settings.ambiente != "producao"
 
@@ -44,6 +45,7 @@ app.include_router(conta.router)
 app.include_router(curadoria.router)
 app.include_router(painel.router)
 app.include_router(privacidade.router)
+app.include_router(upload.router)
 
 
 @app.get("/api/saude")

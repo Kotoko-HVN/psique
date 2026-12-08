@@ -10,6 +10,8 @@ type Opcoes = {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  /** Corpo binário enviado como está (upload de PDF). */
+  arquivo?: Blob
   /** false: 401 só lança erro (ex.: /auth/eu ao abrir o app). */
   redirecionar401?: boolean
 }
@@ -29,7 +31,7 @@ function mensagem(status: number, dados: unknown): string {
   return `Erro ${status}.`
 }
 
-export async function api<T>(path: string, { method = 'GET', body, signal, redirecionar401 = true }: Opcoes = {}): Promise<T> {
+export async function api<T>(path: string, { method = 'GET', body, arquivo, signal, redirecionar401 = true }: Opcoes = {}): Promise<T> {
   let resp: Response
   try {
     resp = await fetch(`/api${path}`, {
@@ -38,9 +40,9 @@ export async function api<T>(path: string, { method = 'GET', body, signal, redir
       credentials: 'include',
       headers: {
         'X-Requested-With': 'psique',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(arquivo ? { 'Content-Type': 'application/pdf' } : body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: arquivo ?? (body !== undefined ? JSON.stringify(body) : undefined),
     })
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
