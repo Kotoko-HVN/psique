@@ -90,3 +90,14 @@ Perfil: `admin`.
 ## Comandos que não são HTTP
 
 Executados no servidor (ver [00-COMO-USAR.md](00-COMO-USAR.md)): `seed`, `ingest <pasta>`, `sugerir-eixos`, `trazer-lei <número>`, em `python -m app.ingest.cli`.
+
+## Upload de PDF (curador, admin)
+
+| Método e rota | Entrada | Saída |
+|---|---|---|
+| `GET /api/curadoria/upload/opcoes` | — | `{tipos, fontes}` |
+| `POST /api/curadoria/upload/analisar` | corpo = bytes do PDF (`application/pdf`, até 40 MB) | `{sha, paginas, bloqueio, avisos, semelhantes}` |
+| `POST /api/curadoria/upload/{sha}/ia` | `{titulo}` | `{condiz, titulo_detectado, motivo}`; 503 se a IA estiver fora |
+| `POST /api/curadoria/upload/{sha}/publicar` | `{titulo, tipo_id, fonte_id, data_obra?, url_oficial?, confirmar}` | 201 `{publicacao_id, titulo}`; 409 se duplicado ou aviso sem confirmação |
+
+Regras em [a especificação](superpowers/specs/2026-12-07-upload-pdf-design.md).

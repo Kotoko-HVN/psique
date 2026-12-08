@@ -34,8 +34,8 @@ Os cinco perfis do relatório são hipóteses de projeto, não pessoas reais. O 
 ## O que o portal não faz (de propósito)
 
 - Não aceita texto livre de anotação nem guarda dado de pessoa atendida (RNF-N03).
-- Não tem chat nem busca semântica por IA; a IA só **sugere** eixos, e o curador decide.
-- Não recebe upload de PDF pela web: a ingestão é por comando no servidor.
+- Não tem chat nem busca semântica por IA; a IA só **sugere** eixos e **alerta** sobre título trocado no upload, e o curador decide.
+- Não cria versão nova de publicação pela web: o upload do curador só cadastra documento novo; versões entram por comando no servidor.
 - Não traz as 182 leis distintas detectadas nas citações; só a Lei 10.216 foi trazida como documento, e as outras ficam na fila de leis pendentes.
 
 ## Números reais (medidos no servidor)

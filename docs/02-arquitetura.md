@@ -9,15 +9,15 @@ flowchart LR
     T -->|http :80| W[web<br/>nginx + SPA React]
     W -->|/api/* :8010| A[api<br/>FastAPI + APScheduler]
     A -->|psique_app| D[(db<br/>PostgreSQL 16)]
-    A -.->|só sugerir-eixos| O[Ollama no host<br/>qwen2.5:3b]
-    A -->|leitura| P[/pdfs<br/>volume somente leitura/]
+    A -.->|eixos e título do upload| O[Ollama no host<br/>qwen2.5:3b]
+    A -->|lê e grava upload| P[/versoes<br/>PDFs por SHA-256/]
     M[migrate<br/>alembic upgrade head] -->|psique_owner| D
     C[cli<br/>ingestão, seed, testes] -->|psique_owner| D
     C --> P
     B[backup<br/>pg_dump diário] --> D
 ```
 
-Serviços do `docker-compose.yml`: `db`, `migrate` (executa uma vez e sai), `api`, `web`, `tunnel`, `backup` e `cli` (perfil `cli`, só roda sob demanda). Só o `web` publica porta, e apenas em `127.0.0.1:8098`; o acesso público entra pelo túnel Cloudflare, sem abrir porta no roteador. O `api` escuta na porta interna **8010**, porque a 8000 é bloqueada entre containers pelo firewall do servidor. Cada serviço tem limites `cpus` e `mem_limit` no compose; a IA (Ollama) usa 2 threads e `keep_alive` de 30 s; o `ops/vigia.sh` (crontab do usuário) pausa jobs `psique-cli-run-*` sob carga alta. Os PDFs ficam em `dados/versoes/<sha256>.pdf` (volume `/versoes`: o `cli` grava, a `api` só lê).
+Serviços do `docker-compose.yml`: `db`, `migrate` (executa uma vez e sai), `api`, `web`, `tunnel`, `backup` e `cli` (perfil `cli`, só roda sob demanda). Só o `web` publica porta, e apenas em `127.0.0.1:8098`; o acesso público entra pelo túnel Cloudflare, sem abrir porta no roteador. O `api` escuta na porta interna **8010**, porque a 8000 é bloqueada entre containers pelo firewall do servidor. Cada serviço tem limites `cpus` e `mem_limit` no compose; a IA (Ollama) usa 2 threads e `keep_alive` de 30 s; o `ops/vigia.sh` (crontab do usuário) pausa jobs `psique-cli-run-*` sob carga alta. Os PDFs ficam em `dados/versoes/<sha256>.pdf` (volume `/versoes`: gravado pelo `cli` e pelo upload na `api`; envios não confirmados ficam em `pendentes/` por 24 h).
 
 ## Fluxo de uma busca
 
@@ -53,7 +53,7 @@ A consulta usa `websearch_to_tsquery('pt_unaccent', ...)` sobre `pagina.busca` (
 | **Dois papéis no banco** (`psique_owner`, `psique_app`) | Menor privilégio: a API não faz DDL, não altera versões nem páginas e não apaga acervo. Veja a seção de papéis em [04-modelo-de-dados.md](04-modelo-de-dados.md). |
 | **Tudo em Docker Compose** | Subida reproduzível num servidor novo com `docker compose up -d --build`. |
 | **Túnel Cloudflare em container** | Publica o site sem abrir portas e sem certificado para gerenciar. |
-| **Ingestão por CLI, não por upload** | Reduz a superfície de ataque e dá controle total à curadoria; a CLI é idempotente (hash SHA-256). |
+| **Upload pelo site só para curador/admin, CLI para o lote** | O upload bloqueia duplicado (hash e similaridade de texto) antes de publicar; a CLI continua idempotente e é o caminho para versões novas. |
 | **IA local (Ollama) só para sugerir** | Sem custo nem envio de dados a terceiros; sugestão nunca vira classificação sem revisão humana. |
 | **Um único worker uvicorn** | O agendador de anonimização (APScheduler, 03:30) roda uma vez só; o limite de tentativas de login fica em memória, coerente com um worker. |
 

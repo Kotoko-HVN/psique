@@ -7,7 +7,7 @@
 ## Fluxo
 
 1. `POST /api/curadoria/upload/analisar` (corpo = bytes do PDF). Valida tipo e tamanho, extrai o texto, calcula SHA-256, compara com o acervo e guarda o arquivo em quarentena (`/versoes/pendentes/<sha>.pdf`, apagado após 24 h).
-2. `POST /api/curadoria/upload/{sha}/ia` com o título informado. A IA responde se o início do documento condiz com o título. É só alerta.
+2. `POST /api/curadoria/upload/{sha}/ia` com o título informado. A IA lê o título dentro do PDF **sem ver o informado** e o código compara as palavras distintivas. É só alerta. (A primeira versão perguntava "condiz?" à IA: no teste com 8 casos reais ela disse sim a todos, inclusive aos 4 errados.)
 3. `POST /api/curadoria/upload/{sha}/publicar` com os metadados. O servidor **refaz** as checagens de duplicado e então cria publicação, versão e páginas.
 
 ## Regras
